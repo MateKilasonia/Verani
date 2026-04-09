@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verani — ქართული კინო</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="intro.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">VER<span>A</span>NI</div>
+    <ul class="nav-links">
+      <li>ფილმები</li>
+      <li>სერიალები</li>
+      <li>ქართული კინო</li>
+      <li>წევრები</li>
+    </ul>
+    <button class="signin">შესვლა</button>
+  </nav>
+
+  <!-- HERO: editorial grid layout -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Georgian Cinema Community</div>
+      <h1>კინო —<br><em>ჩვენი ენით.</em></h1>
+      <p class="hero-sub">A home for Georgian film lovers. Rate, review and discover what the country is watching — all in your language.</p>
+      <div class="hero-buttons">
+        <button class="btn-primary">დაიწყე უფასოდ</button>
+        <button class="btn-ghost">როგორ მუშაობს</button>
+      </div>
+    </div>
+    <div class="hero-right" id="movieGrid"></div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marqueeTrack">
+      <span class="marquee-item">მონანიება<span class="dot">·</span></span>
+      <span class="marquee-item">In Bloom<span class="dot">·</span></span>
+      <span class="marquee-item">Tangerines<span class="dot">·</span></span>
+      <span class="marquee-item">Beginning<span class="dot">·</span></span>
+      <span class="marquee-item">My Happy Family<span class="dot">·</span></span>
+      <span class="marquee-item">ფერი ბროწეულისა<span class="dot">·</span></span>
+      <span class="marquee-item">Dede<span class="dot">·</span></span>
+      <span class="marquee-item">და მიჩვენა სიო<span class="dot">·</span></span>
+      <span class="marquee-item">მონანიება<span class="dot">·</span></span>
+      <span class="marquee-item">In Bloom<span class="dot">·</span></span>
+      <span class="marquee-item">Tangerines<span class="dot">·</span></span>
+      <span class="marquee-item">Beginning<span class="dot">·</span></span>
+      <span class="marquee-item">My Happy Family<span class="dot">·</span></span>
+      <span class="marquee-item">ფერი ბროწეულისა<span class="dot">·</span></span>
+      <span class="marquee-item">Dede<span class="dot">·</span></span>
+      <span class="marquee-item">და მიჩვენა სიო<span class="dot">·</span></span>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <section class="search-section">
+    <div class="search-label">იპოვე <em>შენი შემდეგი ფილმი</em></div>
+    <div class="search-wrapper">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="ფილმის ძებნა..." autocomplete="off"/>
+    </div>
+    <div id="searchResults" class="search-grid"></div>
+  </section>
+
+  <!-- TRENDING -->
+  <section class="trending">
+    <div class="section-header">
+      <h2>ამ კვირის ტრენდი</h2>
+      <span class="see-all">ყველა →</span>
+    </div>
+    <div class="trending-grid" id="trendingGrid"></div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stat-block">
+      <div class="stat-n">8,400<span>+</span></div>
+      <div class="stat-l">Georgian films in the database</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-n">500<span>+</span></div>
+      <div class="stat-l">Native Georgian grape varieties</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-n">1</div>
+      <div class="stat-l">Language that matters here</div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-banner">
+    <p class="cta-geo">კინო არ არის მხოლოდ გასართობი.</p>
+    <p class="cta-en">Film is memory. Join the conversation.</p>
+    <button class="btn-primary">შემოუერთდი Verani-ს</button>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-logo">VER<span>A</span>NI</div>
+    <p>© 2025 Verani · Tbilisi, Georgia</p>
+  </footer>
+
+  <script src="intro.js"></script>
+<script src="app.js"></script>
+<script src="auth.js"></script>
+
+</body>
+</html>

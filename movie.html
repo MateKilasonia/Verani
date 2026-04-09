@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verani — Film</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="movie.css">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">VER<span>A</span>NI</a>
+    <button class="back-btn" onclick="history.back()">← უკან</button>
+  </nav>
+
+  <div id="movieDetail">
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>იტვირთება...</p>
+    </div>
+  </div>
+
+  <script src="movie.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
