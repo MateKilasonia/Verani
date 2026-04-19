@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verani — ქართული კინო</title>  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transitions.css">
+  <link rel="stylesheet" href="empty-states.css">
+  <link rel="stylesheet" href="auth.css">
+  <style>
+    /* ── page-specific styles ── */
+    .g-hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 56px 80px;
+      padding-top: 62px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .g-hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://image.tmdb.org/t/p/original/mDfJG3LC3Dqb67AZ52x3Z0jU0uB.jpg') center/cover no-repeat;
+      opacity: 0.18;
+      transform: scale(1.04);
+    }
+    .g-hero-fade {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, #000 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.15) 100%),
+                  linear-gradient(to right, rgba(0,0,0,0.7) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .g-hero-content { position: relative; z-index: 2; max-width: 800px; }
+    .g-hero-eyebrow {
+      font-size: 10px; font-weight: 400;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .g-hero-eyebrow::before { content:''; display:block; width:22px; height:1px; background:var(--red); }
+    .g-hero h1 {
+      font-family: 'DachiTheLynx', sans-serif;
+      font-size: clamp(72px, 14vw, 180px);
+      line-height: 0.88; letter-spacing: -0.01em;
+      color: var(--text); margin-bottom: 28px;
+    }
+    .g-hero-sub {
+      font-family: 'Mersad', serif;
+      font-size: clamp(15px, 1.8vw, 20px); font-weight: 300;
+      color: var(--muted); line-height: 1.7;
+      max-width: 500px; margin-bottom: 40px;
+    }
+    .g-hero-stats {
+      display: flex; gap: 48px; margin-top: 56px;
+      padding-top: 32px; border-top: 0.5px solid var(--border);
+    }
+    .g-stat-n { font-family:'DachiTheLynx',sans-serif; font-size:42px; color:var(--text); line-height:1; }
+    .g-stat-n span { color:var(--red); }
+    .g-stat-l { font-size:11px; color:var(--dim); font-weight:300; margin-top:4px; letter-spacing:0.04em; }
+
+    /* ── FEATURED ── */
+    .g-featured {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .g-feat-img { position:relative; overflow:hidden; min-height:600px; }
+    .g-feat-img img { width:100%; height:100%; object-fit:cover; display:block; opacity:0.6; transition: opacity .5s, transform .5s; transform:scale(1.03); }
+    .g-feat-img:hover img { opacity:0.82; transform:scale(1); }
+    .g-feat-body {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 80px 64px; border-left: 0.5px solid var(--border);
+    }
+    .g-feat-year { font-size:11px; color:var(--red); letter-spacing:0.1em; margin-bottom:16px; }
+    .g-feat-title {
+      font-family: 'Mersad', serif;
+      font-size: clamp(40px, 5vw, 72px); font-weight: 700;
+      color: var(--text); line-height: 1; margin-bottom: 12px;
+    }
+    .g-feat-director { font-size:13px; color:var(--dim); margin-bottom:28px; letter-spacing:0.04em; }
+    .g-feat-desc {
+      font-family: 'Mersad', serif;
+      font-size: 15px; font-weight: 300; color: var(--muted);
+      line-height: 1.75; max-width: 420px; margin-bottom: 40px;
+    }
+    .g-feat-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:36px; }
+    .g-tag {
+      font-size: 10px; font-weight: 400; letter-spacing:0.1em;
+      padding: 5px 14px; border: 0.5px solid var(--border);
+      color: var(--dim);
+    }
+
+    /* ── DECADE SECTIONS ── */
+    .g-decade { padding: 80px 56px; border-bottom: 0.5px solid var(--border); }
+    .g-decade-head {
+      display: flex; align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 40px; padding-bottom: 16px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .g-decade-num {
+      font-family: 'DachiTheLynx', sans-serif;
+      font-size: clamp(52px, 8vw, 96px);
+      line-height: 1; color: var(--text); letter-spacing:-0.01em;
+    }
+    .g-decade-desc { font-size:13px; color:var(--dim); max-width:400px; text-align:right; line-height:1.6; }
+    .g-decade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+    }
+
+    /* ── DIRECTORS ── */
+    .g-directors { padding: 80px 56px; border-bottom: 0.5px solid var(--border); background:#050505; }
+    .g-dir-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-top:48px; }
+    .g-dir-card {
+      padding: 40px; border-right: 0.5px solid var(--border);
+      border-bottom: 0.5px solid var(--border);
+      transition: background .2s;
+    }
+    .g-dir-card:hover { background:#0a0a0a; }
+    .g-dir-card:nth-child(3n) { border-right:none; }
+    .g-dir-card:nth-last-child(-n+3) { border-bottom:none; }
+    .g-dir-name {
+      font-family: 'Mersad', serif;
+      font-size: clamp(18px,2.2vw,26px); font-weight:700;
+      color:var(--text); margin-bottom:8px; line-height:1.2;
+    }
+    .g-dir-years { font-size:11px; color:var(--red); letter-spacing:0.06em; margin-bottom:14px; }
+    .g-dir-bio { font-size:13px; font-weight:300; color:var(--dim); line-height:1.65; }
+    .g-dir-films { margin-top:16px; display:flex; flex-direction:column; gap:4px; }
+    .g-dir-film { font-family:'Mersad',serif; font-size:12px; color:var(--muted); font-style:italic; }
+
+    /* ── FULL CATALOG ── */
+    .g-catalog { padding: 80px 56px; }
+    .g-cat-filters {
+      display:flex; gap:0; margin-bottom:40px;
+      border:0.5px solid var(--border); width:fit-content;
+    }
+    .g-filter {
+      font-size:11px; font-weight:300; letter-spacing:0.04em;
+      color:var(--dim); padding:11px 24px;
+      border-right:0.5px solid var(--border); cursor:pointer;
+      transition:all .2s; font-family:'Mersad',sans-serif;
+    }
+    .g-filter:last-child { border-right:none; }
+    .g-filter.on { color:#fff; background:var(--red); }
+    .g-filter:hover:not(.on) { color:var(--muted); }
+
+    /* skeleton */
+    .pc-skel { background:#0d0d0d; animation:skel 1.8s ease-in-out infinite; aspect-ratio:2/3; }
+    @keyframes skel { 0%,100%{opacity:1}50%{opacity:.4} }
+
+    /* responsive */
+    @media (max-width:1024px) {
+      .g-featured { grid-template-columns:1fr; }
+      .g-feat-img { min-height:50vw; }
+      .g-feat-body { border-left:none; border-top:0.5px solid var(--border); padding:48px 24px; }
+      .g-dir-grid { grid-template-columns:1fr 1fr; }
+      .g-dir-card:nth-child(3n) { border-right:0.5px solid var(--border); }
+      .g-dir-card:nth-child(2n) { border-right:none; }
+    }
+    @media (max-width:768px) {
+      .g-hero { padding:62px 20px 60px; }
+      .g-hero-stats { gap:28px; }
+      .g-decade, .g-directors, .g-catalog { padding:60px 20px; }
+      .g-dir-grid { grid-template-columns:1fr; }
+      .g-dir-card { border-right:none; }
+      .g-dir-card:nth-child(3n) { border-right:none; }
+      .g-dir-card:nth-last-child(-n+3) { border-bottom:0.5px solid var(--border); }
+      .g-dir-card:last-child { border-bottom:none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo" style="display:flex;align-items:center;text-decoration:none;"><img src="logo.png" alt="ვერანი" style="height:32px;width:auto;display:block;"/></a>
+            <ul class="nav-links">
+    <li onclick="vNavigate('index.html')">მთავარი</li>
+    <li class="nav-dropdown" id="navCatalog">
+      <button class="nav-dropdown-label" style="color:var(--text);" onclick="toggleCatalog()">
+        კატალოგი
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <a href="search.html?type=movie" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/></svg> ყველა ფილმი</a>
+        <a href="tv.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> სერიალები</a>
+        <a href="georgian.html" class="nav-dd-item" style="color:var(--text);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> ქართული კინო</a>
+        <a href="theater.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10s3-3 9-3 9 3 9 3v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M12 7V4"/></svg> თეატრი</a>
+      </div>
+    </li>
+    <li onclick="vNavigate('lists.html')">სიები</li>
+    <li onclick="vNavigate('activity.html')">სათემო</li>
+    <li onclick="vNavigate('profile.html')">პროფილი</li>
+  </ul>
+  <div class="nav-search-widget" id="navSearchWidget">
+    <button class="nav-search-btn" id="navSearchToggle" aria-label="ძებნა">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <div class="nav-search-panel" id="navSearchPanel">
+      <input class="nav-search-input" id="navSearchInput" type="text" placeholder="ძებნა..." autocomplete="off" spellcheck="false"/>
+      <button class="nav-search-close" id="navSearchClose">✕</button>
+    </div>
+    <div class="nav-search-results" id="navSearchResults"></div>
+  </div>
+  <button class="nav-cta signin">შესვლა</button>
+  <button class="nav-burger" id="navBurger" aria-label="მენიუს გახსნა" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="ნავიგაცია" aria-modal="true">
+  <ul class="mobile-menu-links">
+    <li><a href="index.html"><span>მთავარი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="search.html"><span>კატალოგი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="tv.html"><span>სერიალები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="georgian.html"><span>ქართული კინო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="theater.html"><span>თეატრი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="lists.html"><span>სიები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="activity.html"><span>სათემო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="profile.html"><span>პროფილი</span><span class="mmlink-arrow">→</span></a></li>
+  </ul>
+  <div class="mobile-menu-footer">
+    <button class="mobile-signin signin">შესვლა / რეგისტრაცია</button>
+    <img src="logo.png" alt="ვერანი" style="height:28px;width:auto;opacity:0.4;display:block;"/>
+  </div>
+</div>
+
+
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="ნავიგაცია" aria-modal="true">
+  <ul class="mobile-menu-links">
+    <li><a href="index.html"><span>მთავარი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="search.html"><span>კატალოგი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="tv.html"><span>სერიალები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="georgian.html"><span>ქართული კინო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="theater.html"><span>თეატრი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="lists.html"><span>სიები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="activity.html"><span>სათემო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="profile.html"><span>პროფილი</span><span class="mmlink-arrow">→</span></a></li>
+  </ul>
+  <div class="mobile-menu-footer">
+    <button class="mobile-signin signin">შესვლა / რეგისტრაცია</button>
+    <img src="logo.png" alt="ვერანი" style="height:28px;width:auto;opacity:0.4;display:block;"/>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<section class="g-hero">
+  <div class="g-hero-bg" id="gHeroBg"></div>
+  <div class="g-hero-fade"></div>
+  <div class="g-hero-content">
+    <div class="g-hero-eyebrow">Georgian Cinema</div>
+    <h1>ქართული<br>კინო</h1>
+    <p class="g-hero-sub">8,000 წლის კულტურა. ათეული ოსკარზე წარდგენილი ფილმი. ერთი ენა — ჩვენი.</p>
+    <div style="display:flex;gap:16px;align-items:center;">
+      <button class="btn-red">ყველა ფილმი</button>
+      <button class="btn-ghost">რეჟისორები</button>
+    </div>
+    <div class="g-hero-stats fade-up">
+      <div>
+        <div class="g-stat-n">500<span>+</span></div>
+        <div class="g-stat-l">ქართული ფილმი</div>
+      </div>
+      <div>
+        <div class="g-stat-n">80<span>+</span></div>
+        <div class="g-stat-l">წელი ისტორია</div>
+      </div>
+      <div>
+        <div class="g-stat-n">12<span>+</span></div>
+        <div class="g-stat-l">გამოჩენილი რეჟისორი</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURED: მონანიება ── -->
+<section class="g-featured">
+  <div class="g-feat-img">
+    <img id="gFeatImg" src="https://image.tmdb.org/t/p/w780/mDfJG3LC3Dqb67AZ52x3Z0jU0uB.jpg" alt="მონანიება"/>
+  </div>
+  <div class="g-feat-body fade-up">
+    <div class="sec-tag">Featured Film</div>
+    <div class="g-feat-year">1984 · USSR / Georgia</div>
+    <h2 class="g-feat-title">მონანიება</h2>
+    <div class="g-feat-director">რეჟ. თენგიზ აბულაძე</div>
+    <p class="g-feat-desc">საბჭოთა სტალინიზმის ალეგორია, რომელმაც ქვეყნის ფარგლებს გარეთ ქართული კინოს სახელი განათქვა. კანნის კინოფესტივალზე ჟიური პრემია.</p>
+    <div class="g-feat-tags">
+      <span class="g-tag">Drama</span>
+      <span class="g-tag">Political</span>
+      <span class="g-tag">Allegorical</span>
+      <span class="g-tag">Soviet Era</span>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <button class="btn-red" onclick="vNavigate('movie.html?id=11458')">ნახე Verani-ზე</button>
+      <span style="font-size:13px;color:var(--red);">★ 7.9</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── DIRECTORS ── -->
+<section class="g-directors">
+  <div class="sec-tag fade-up">Masters</div>
+  <h2 class="sec-h fade-up">გამოჩენილი რეჟისორები</h2>
+  <div class="g-dir-grid" id="gDirectorsGrid"></div>
+  </section>
+
+<!-- ── BY DECADE ── -->
+<div id="decadesContainer"></div>
+
+<!-- ── ROTATING FACT ── -->
+<section style="padding:64px 56px;border-bottom:0.5px solid var(--border);background:#050505;">
+  <div style="max-width:800px;margin:0 auto;text-align:center;">
+    <div class="sec-tag" style="text-align:center;">კინო · ფაქტი</div>
+    <p id="gFactText" style="font-family:'Mersad',serif;font-size:clamp(17px,2.2vw,24px);font-weight:300;color:var(--muted);line-height:1.75;margin:16px 0 10px;font-style:italic;"></p>
+    <p id="gFactSource" style="font-size:12px;color:var(--red);letter-spacing:0.06em;"></p>
+  </div>
+</section>
+
+<!-- ── FULL CATALOG ── -->
+<section class="g-catalog">
+  <div class="sec-tag fade-up">/div>
+  <h2 class="sec-h fade-up">ყველა ქართული ფილმი</h2>
+  <div class="g-cat-filters">
+    <div class="g-filter on" data-f="all">ყველა</div>
+    <div class="g-filter" data-f="popular">პოპულარული</div>
+    <div class="g-filter" data-f="rated">მაღალშეფასებული</div>
+    <div class="g-filter" data-f="recent">ახალი</div>
+  </div>
+  <div class="disc-grid" id="catalogGrid">
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+    <div class="poster-card pc-skel"></div>
+  </div>
+  <div style="text-align:center;margin-top:40px;">
+    <button class="btn-ghost" id="loadMoreBtn">მეტის ჩვენება</button>
+  </div>
+</section>
+
+<footer class="footer">
+  <a href="index.html" style="text-decoration:none;display:flex;align-items:center;"><img src="logo.png" alt="ვერანი" style="height:22px;width:auto;opacity:0.45;display:block;filter:grayscale(30%);"/></a>
+  <div class="footer-links">
+    <span onclick="vNavigate('index.html')">მთავარი</span>
+    <span>ქართული კინო</span>
+    <span>About</span>
+    <span>Contact</span>
+  </div>
+  <p class="footer-copy">© 2025 ვერანი · თბილისი</p>
+</footer>
+
+<script src="georgian-data.js"></script>
+<script src="auth.js"></script>
+<script>
+const API_KEY = "b2bbaf65660c4562c7fbb59c27441378";
+const BASE_URL = "https://api.themoviedb.org/3";
+const IMG     = "https://image.tmdb.org/t/p/w500";
+const IMG_BIG = "https://image.tmdb.org/t/p/w780";
+
+// ── fade in on scroll ──
+var faders = document.querySelectorAll('.fade-up');
+var obs = new IntersectionObserver(function(e){
+  e.forEach(function(i){ if(i.isIntersecting){ i.target.classList.add('visible'); obs.unobserve(i.target); }});
+},{threshold:0.1});
+faders.forEach(function(f){ obs.observe(f); });
+
+// ── make a poster card ──
+function makeCard(m) {
+  var card = document.createElement('div');
+  card.className = 'poster-card';
+  if (!m.poster_path) { card.classList.add('pc-skel'); card.style.animation='none'; return card; }
+  card.innerHTML =
+    '<img src="'+IMG+m.poster_path+'" alt="'+m.title+'" loading="lazy"/>' +
+    '<div class="poster-ov">' +
+      '<div class="po-title">'+m.title+'</div>' +
+      '<div class="po-rat">★ '+(m.vote_average?m.vote_average.toFixed(1):'—')+'</div>' +
+    '</div>';
+  card.addEventListener('click',function(){ location.href='movie.html?id='+m.id; });
+  return card;
+}
+
+// ── fill grid ──
+function fillGrid(el, movies) {
+  el.innerHTML='';
+  movies.forEach(function(m){ el.appendChild(makeCard(m)); });
+}
+
+// ── load hero background with a random Georgian film ──
+async function loadHeroBg() {
+  try {
+    var r = await fetch(BASE_URL+'/discover/movie?api_key='+API_KEY+'&with_original_language=ka&sort_by=vote_average.desc&vote_count.gte=20');
+    var d = await r.json();
+    if (d.results && d.results[0] && d.results[0].backdrop_path) {
+      var bg = document.getElementById('gHeroBg');
+      bg.style.backgroundImage = "url('https://image.tmdb.org/t/p/original"+d.results[0].backdrop_path+"')";
+    }
+  } catch(e){}
+}
+
+// ── catalog ──
+var catalogPage = 1;
+var catalogFilter = 'all';
+async function loadCatalog(filter, page) {
+  var urls = {
+    all:     BASE_URL+'/discover/movie?api_key='+API_KEY+'&with_original_language=ka&sort_by=popularity.desc&page='+page,
+    popular: BASE_URL+'/discover/movie?api_key='+API_KEY+'&with_original_language=ka&sort_by=popularity.desc&page='+page,
+    rated:   BASE_URL+'/discover/movie?api_key='+API_KEY+'&with_original_language=ka&sort_by=vote_average.desc&vote_count.gte=10&page='+page,
+    recent:  BASE_URL+'/discover/movie?api_key='+API_KEY+'&with_original_language=ka&sort_by=release_date.desc&page='+page
+  };
+  try {
+    var r = await fetch(urls[filter]||urls.all);
+    var d = await r.json();
+    var grid = document.getElementById('catalogGrid');
+    if (page === 1) grid.innerHTML = '';
+    (d.results||[]).forEach(function(m){ grid.appendChild(makeCard(m)); });
+  } catch(e){}
+}
+
+// ── filter tabs ──
+document.querySelectorAll('.g-filter').forEach(function(f){
+  f.addEventListener('click',function(){
+    document.querySelectorAll('.g-filter').forEach(function(x){ x.classList.remove('on'); });
+    f.classList.add('on');
+    catalogFilter = f.getAttribute('data-f');
+    catalogPage = 1;
+    loadCatalog(catalogFilter, 1);
+  });
+});
+
+document.getElementById('loadMoreBtn').addEventListener('click',function(){
+  catalogPage++;
+  loadCatalog(catalogFilter, catalogPage);
+});
+
+// ── decade sections — using curated data layer ──
+async function buildDecades() {
+  var container = document.getElementById('decadesContainer');
+  var decadeOrder = ['1980s','2010s','2020s','1970s','1960s','1930s','1920s'];
+
+  for (var di = 0; di < decadeOrder.length; di++) {
+    var decId = decadeOrder[di];
+    var decData = GEORGIAN_DATA.decades.find(function(d){ return d.id === decId; });
+    if (!decData) continue;
+
+    // Get TMDB IDs for this decade from curated films
+    var decFilms = GEORGIAN_DATA.films.filter(function(f){ return f.decade === decId && f.tmdb_id; });
+    if (!decFilms.length) continue;
+
+    var movies = await Promise.all(decFilms.map(function(film){
+      return fetch(BASE_URL+'/movie/'+film.tmdb_id+'?api_key='+API_KEY)
+        .then(function(r){ return r.json(); })
+        .then(function(m){ return enrichWithGeorgianData(m); })
+        .catch(function(){ return null; });
+    }));
+    movies = movies.filter(Boolean);
+    if (!movies.length) continue;
+
+    var sec = document.createElement('section');
+    sec.className = 'g-decade fade-up';
+    sec.innerHTML =
+      '<div class="g-decade-head">' +
+        '<div>' +
+          '<div class="sec-tag">'+decData.label+'</div>' +
+          '<div class="g-decade-num">'+decData.title_ka+'</div>' +
+        '</div>' +
+        '<div class="g-decade-desc">'+decData.description_ka+'</div>' +
+      '</div>' +
+      '<div class="g-decade-grid" id="gdec_'+decId+'"></div>';
+    container.appendChild(sec);
+
+    // fade observer
+    obs.observe(sec);
+
+    var grid = sec.querySelector('#gdec_'+decId);
+    movies.forEach(function(m){ grid.appendChild(makeEnrichedCard(m)); });
+  }
+}
+
+// ── enriched card — shows Georgian title if available ──
+function makeEnrichedCard(m) {
+  var card = document.createElement('div');
+  card.className = 'poster-card';
+  if (!m.poster_path) { card.classList.add('pc-skel'); card.style.animation='none'; return card; }
+  var title = (m.georgian && m.georgian.title_ka) ? m.georgian.title_ka : m.title;
+  var rating = m.vote_average ? m.vote_average.toFixed(1) : '—';
+  var sig = m.significance ? m.significance : '';
+  card.innerHTML =
+    '<img src="'+IMG+m.poster_path+'" alt="'+title+'" loading="lazy"/>' +
+    '<div class="poster-ov">' +
+      '<div class="po-title">'+title+'</div>' +
+      '<div class="po-rat">★ '+rating+(sig ? ' · '+sig.slice(0,22)+'…' : '')+'</div>' +
+    '</div>';
+  card.addEventListener('click',function(){ vNavigate('movie.html?id='+m.id); });
+  return card;
+}
+
+// ── directors — from data layer ──
+function buildDirectors() {
+  var container = document.getElementById('gDirectorsGrid');
+  if (!container) return;
+  container.innerHTML = '';
+  GEORGIAN_DATA.directors.forEach(function(dir) {
+    var films = dir.key_films.join(' · ');
+    var card = document.createElement('div');
+    card.className = 'g-dir-card fade-up';
+    card.innerHTML =
+      '<div class="g-dir-name">'+dir.name+'</div>' +
+      '<div class="g-dir-years">'+dir.years+'</div>' +
+      '<div class="g-dir-bio">'+dir.bio+'</div>' +
+      (dir.awards && dir.awards.length ?
+        '<div class="g-dir-films" style="margin-top:14px;">'+
+          dir.awards.slice(0,2).map(function(a){
+            return '<span class="g-dir-film">🏆 '+a+'</span>';
+          }).join('')+
+        '</div>' : '') +
+      '<div class="g-dir-films" style="margin-top:12px;">'+
+        dir.key_films.map(function(f){ return '<span class="g-dir-film">'+f+'</span>'; }).join('')+
+      '</div>';
+    card.addEventListener('click',function(){
+      if (dir.tmdb_films && dir.tmdb_films[0]) vNavigate('movie.html?id='+dir.tmdb_films[0]);
+    });
+    container.appendChild(card);
+    obs.observe(card);
+  });
+}
+
+// ── rotating fact ──
+function showRandomFact() {
+  var el = document.getElementById('gFactText');
+  var srcEl = document.getElementById('gFactSource');
+  if (!el) return;
+  var fact = getRandomFact();
+  el.textContent = fact.text_ka;
+  if (srcEl) srcEl.textContent = fact.source ? '— ' + fact.source : '';
+}
+
+// ── init ──
+loadHeroBg();
+loadCatalog('all', 1);
+buildDecades();
+buildDirectors();
+showRandomFact();
+</script>
+
+
+<script src="nav.js"></script>
+<script src="microanimations.js"></script>
+<script src="parallax.js"></script>
+<script src="grain.js"></script>
+<script src="empty-states.js"></script>
+<script src="transitions.js"></script>
+</body>
+</html>

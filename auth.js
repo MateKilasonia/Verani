@@ -307,12 +307,23 @@ function simulateLoading(btn, originalText, callback) {
   }, 1400);
 }
 
-function showSuccess(title, msg) {
+function showSuccess(title, msg, isSignup) {
   document.querySelectorAll(".auth-panel, .auth-tabs").forEach(el => el.style.display = "none");
   document.querySelector(".auth-brand").style.display = "none";
   const success = document.getElementById("authSuccess");
   document.getElementById("successTitle").textContent = title;
   document.getElementById("successMsg").textContent = msg;
   success.classList.add("visible");
-  setTimeout(() => closeAuth(), 2800);
+  // store logged-in state
+  const nameInput = document.getElementById("signupName") || document.getElementById("loginEmail");
+  const name = nameInput ? nameInput.value.trim() : "";
+  if (name) {
+    const initials = name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+    localStorage.setItem("verani_logged_in", JSON.stringify({ name, initials }));
+  }
+  // redirect to profile after 1.5s
+  setTimeout(() => {
+    closeAuth();
+    window.location.href = "profile.html";
+  }, 1500);
 }

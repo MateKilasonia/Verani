@@ -20,7 +20,7 @@
   max-width: 420px;
   background: #111111;
   border: 0.5px solid rgba(240,236,228,0.1);
-  border-radius: 14px;
+  border-radius: 24px;
   overflow: hidden;
   position: relative;
   transform: translateY(24px);
@@ -38,14 +38,14 @@
   padding: 36px 36px 0;
 }
 .auth-logo {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Mersad', serif;
   font-size: 22px;
   letter-spacing: 0.18em;
   color: #f0ece4;
   display: block;
   margin-bottom: 20px;
 }
-.auth-logo span { color: #c9a96e; }
+.auth-logo span { color: #a62c37; }
 
 /* ── TABS ── */
 .auth-tabs {
@@ -55,7 +55,7 @@
 }
 .auth-tab {
   flex: 1;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-size: 13px;
   font-weight: 400;
   color: rgba(240,236,228,0.35);
@@ -75,7 +75,7 @@
   bottom: -0.5px;
   left: 0; right: 0;
   height: 1.5px;
-  background: #c9a96e;
+  background: #a62c37;
 }
 
 /* ── PANELS ── */
@@ -92,9 +92,9 @@
   padding: 12px 20px;
   background: transparent;
   border: 0.5px solid rgba(240,236,228,0.15);
-  border-radius: 6px;
+  border-radius: 12px;
   color: #f0ece4;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.03em;
@@ -129,7 +129,7 @@
 .auth-divider span {
   font-size: 11px;
   color: rgba(240,236,228,0.25);
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
@@ -138,7 +138,7 @@
 .auth-field { margin-bottom: 16px; }
 .auth-label {
   display: block;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.1em;
@@ -152,16 +152,16 @@
   padding: 12px 40px 12px 14px;
   background: #1a1a1a;
   border: 0.5px solid rgba(240,236,228,0.08);
-  border-radius: 6px;
+  border-radius: 12px;
   color: #f0ece4;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-size: 14px;
   font-weight: 300;
   outline: none;
   transition: border-color 0.2s;
 }
 .auth-input::placeholder { color: rgba(240,236,228,0.2); }
-.auth-input:focus { border-color: rgba(201,169,110,0.5); }
+.auth-input:focus { border-color: rgba(166,44,55,0.5); }
 .auth-input.error { border-color: rgba(226,75,74,0.6); }
 
 .toggle-password {
@@ -183,7 +183,7 @@
 .field-error {
   font-size: 11px;
   color: #e24b4a;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-weight: 300;
   margin-top: 5px;
   display: none;
@@ -200,7 +200,7 @@
   flex: 1;
   height: 3px;
   background: rgba(240,236,228,0.08);
-  border-radius: 2px;
+  border-radius: 50px;
   transition: background 0.3s;
 }
 .strength-bar.weak { background: #e24b4a; }
@@ -209,7 +209,7 @@
 
 .strength-label {
   font-size: 10px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-weight: 300;
   color: rgba(240,236,228,0.25);
   margin-top: 5px;
@@ -226,36 +226,36 @@
 .auth-forgot a {
   font-size: 12px;
   color: rgba(240,236,228,0.3);
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-weight: 300;
   cursor: pointer;
   text-decoration: none;
   transition: color 0.2s;
 }
-.auth-forgot a:hover { color: #c9a96e; }
+.auth-forgot a:hover { color: #a62c37; }
 
 /* ── TERMS ── */
 .auth-terms {
   font-size: 11px;
   color: rgba(240,236,228,0.2);
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Mersad', sans-serif;
   font-weight: 300;
   line-height: 1.6;
   margin-top: 14px;
   text-align: center;
 }
-.auth-terms a { color: rgba(201,169,110,0.6); text-decoration: none; }
-.auth-terms a:hover { color: #c9a96e; }
+.auth-terms a { color: rgba(166,44,55,0.6); text-decoration: none; }
+.auth-terms a:hover { color: #a62c37; }
 
 /* ── SUBMIT BTN ── */
 .auth-submit {
   width: 100%;
   padding: 13px;
-  background: #c9a96e;
+  background: #a62c37;
   color: #0a0a0a;
   border: none;
-  border-radius: 6px;
-  font-family: 'DM Sans', sans-serif;
+  border-radius: 12px;
+  font-family: 'Mersad', sans-serif;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -322,7 +322,7 @@
   font-size: 22px;
 }
 .auth-success h3 {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Mersad', serif;
   font-size: 22px;
   font-weight: 400;
   color: #f0ece4;

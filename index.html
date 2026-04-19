@@ -3,112 +3,284 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verani — ქართული კინო</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <title>Verani — ქართული კინო</title>  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transitions.css">
+  <link rel="stylesheet" href="empty-states.css">
   <link rel="stylesheet" href="auth.css">
-  <link rel="stylesheet" href="intro.css">
 </head>
 <body>
 
-  <nav class="navbar">
-    <div class="logo">VER<span>A</span>NI</div>
-    <ul class="nav-links">
-      <li>ფილმები</li>
-      <li>სერიალები</li>
-      <li>ქართული კინო</li>
-      <li>წევრები</li>
-    </ul>
-    <button class="signin">შესვლა</button>
-  </nav>
+<!-- ════ SPLASH SCREEN ════ -->
+<div id="VI" style="position:fixed;inset:0;z-index:9000;background:#000;overflow:hidden;font-family:'Mersad',sans-serif;cursor:pointer;" onclick="VI_exit()">
 
-  <!-- HERO: editorial grid layout -->
-  <section class="hero">
-    <div class="hero-text">
-      <div class="hero-eyebrow">Georgian Cinema Community</div>
-      <h1>კინო —<br><em>ჩვენი ენით.</em></h1>
-      <p class="hero-sub">A home for Georgian film lovers. Rate, review and discover what the country is watching — all in your language.</p>
-      <div class="hero-buttons">
-        <button class="btn-primary">დაიწყე უფასოდ</button>
-        <button class="btn-ghost">როგორ მუშაობს</button>
+  <!-- grain overlay -->
+  <div style="position:absolute;inset:0;pointer-events:none;background-image:url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.9%22 numOctaves=%224%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E');opacity:0.05;"></div>
+
+  <!-- vertical red line -->
+  <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(166,44,55,.5) 30%,rgba(166,44,55,.5) 70%,transparent);transform:translateX(-50%);pointer-events:none;"></div>
+
+  <!-- center content -->
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;animation:VI_fade 1.2s ease both 0.2s;">
+
+    <img src="logo.png" alt="ვერანი" style="height:clamp(60px,12vw,100px);width:auto;margin-bottom:40px;animation:VI_up 1s ease both 0.3s;"/>
+
+    <div style="width:44px;height:1px;background:rgba(166,44,55,.6);margin-bottom:32px;animation:VI_line 0.8s ease both 0.7s;transform-origin:center;"></div>
+
+    <div style="font-family:'Mersad',serif;font-size:clamp(14px,2vw,18px);font-weight:300;color:rgba(182,191,193,0.55);letter-spacing:0.14em;text-align:center;line-height:1.8;animation:VI_up 1s ease both 0.9s;">
+      ფილმები. ემოციები. შენი ხმა.
+    </div>
+  </div>
+
+  <!-- bottom prompt -->
+  <div style="position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(182,191,193,0.28);animation:VI_pulse 2.5s ease-in-out 1.8s infinite;">
+    დააჭირე გასაგრძელებლად
+  </div>
+
+  <!-- top-right skip -->
+  <button onclick="VI_exit()" style="position:absolute;top:22px;right:28px;background:none;border:none;font-family:'Mersad',sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(182,191,193,0.3);cursor:pointer;padding:8px 12px;transition:color .2s;" onmouseover="this.style.color='rgba(182,191,193,0.7)'" onmouseout="this.style.color='rgba(182,191,193,0.3)'">Skip</button>
+
+  <!-- curtain -->
+  <div id="VI_curtain" style="position:absolute;inset:0;z-index:1;background:#000;pointer-events:none;"></div>
+</div>
+
+<style>
+@keyframes VI_fade { from{opacity:0} to{opacity:1} }
+@keyframes VI_up   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes VI_line { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+@keyframes VI_pulse{ 0%,100%{opacity:.28} 50%{opacity:.7} }
+</style>
+
+<script>
+window.VI_exit = (function(){
+  var gone = false;
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') window.VI_exit(); });
+  return function(){
+    if(gone) return; gone=true;
+    document.body.style.overflow='';
+    var curtain = document.getElementById('VI_curtain');
+    var vi = document.getElementById('VI');
+    curtain.style.transition='transform 1s cubic-bezier(0.76,0,0.24,1)';
+    curtain.style.transform='translateY(-100%)';
+    setTimeout(function(){
+      vi.style.transition='opacity 0.3s';
+      vi.style.opacity='0';
+      setTimeout(function(){
+        vi.remove();
+        // small delay so DOM is clean before overlay mounts
+        setTimeout(function() {
+          if (typeof window.VOB_start === 'function') window.VOB_start();
+        }, 80);
+      }, 320);
+    }, 980);
+  };
+})();
+</script>
+
+
+
+<!-- ════════════ MAIN SITE ════════════ -->
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo" style="display:flex;align-items:center;text-decoration:none;"><img src="logo.png" alt="ვერანი" style="height:32px;width:auto;display:block;"/></a>
+            <ul class="nav-links">
+    <li onclick="vNavigate('index.html')" style="color:var(--text);">მთავარი</li>
+    <li class="nav-dropdown" id="navCatalog">
+      <button class="nav-dropdown-label" onclick="toggleCatalog()">
+        კატალოგი
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <a href="search.html?type=movie" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/></svg> ყველა ფილმი</a>
+        <a href="tv.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> სერიალები</a>
+        <a href="georgian.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> ქართული კინო</a>
+        <a href="theater.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10s3-3 9-3 9 3 9 3v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M12 7V4"/></svg> თეატრი</a>
       </div>
+    </li>
+    <li onclick="vNavigate('lists.html')">სიები</li>
+    <li onclick="vNavigate('activity.html')">სათემო</li>
+    <li onclick="vNavigate('profile.html')">პროფილი</li>
+  </ul>
+  <div class="nav-search-widget" id="navSearchWidget">
+    <button class="nav-search-btn" id="navSearchToggle" aria-label="ძებნა">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <div class="nav-search-panel" id="navSearchPanel">
+      <input class="nav-search-input" id="navSearchInput" type="text" placeholder="ძებნა..." autocomplete="off" spellcheck="false"/>
+      <button class="nav-search-close" id="navSearchClose">✕</button>
     </div>
-    <div class="hero-right" id="movieGrid"></div>
-  </section>
+    <div class="nav-search-results" id="navSearchResults"></div>
+  </div>
+  <button class="nav-cta signin">შესვლა</button>
+  <button class="nav-burger" id="navBurger" aria-label="მენიუს გახსნა" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
 
-  <!-- MARQUEE -->
-  <div class="marquee-wrap">
-    <div class="marquee-track" id="marqueeTrack">
-      <span class="marquee-item">მონანიება<span class="dot">·</span></span>
-      <span class="marquee-item">In Bloom<span class="dot">·</span></span>
-      <span class="marquee-item">Tangerines<span class="dot">·</span></span>
-      <span class="marquee-item">Beginning<span class="dot">·</span></span>
-      <span class="marquee-item">My Happy Family<span class="dot">·</span></span>
-      <span class="marquee-item">ფერი ბროწეულისა<span class="dot">·</span></span>
-      <span class="marquee-item">Dede<span class="dot">·</span></span>
-      <span class="marquee-item">და მიჩვენა სიო<span class="dot">·</span></span>
-      <span class="marquee-item">მონანიება<span class="dot">·</span></span>
-      <span class="marquee-item">In Bloom<span class="dot">·</span></span>
-      <span class="marquee-item">Tangerines<span class="dot">·</span></span>
-      <span class="marquee-item">Beginning<span class="dot">·</span></span>
-      <span class="marquee-item">My Happy Family<span class="dot">·</span></span>
-      <span class="marquee-item">ფერი ბროწეულისა<span class="dot">·</span></span>
-      <span class="marquee-item">Dede<span class="dot">·</span></span>
-      <span class="marquee-item">და მიჩვენა სიო<span class="dot">·</span></span>
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="ნავიგაცია" aria-modal="true">
+  <ul class="mobile-menu-links">
+    <li><a href="index.html"><span>მთავარი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="search.html"><span>კატალოგი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="tv.html"><span>სერიალები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="georgian.html"><span>ქართული კინო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="theater.html"><span>თეატრი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="lists.html"><span>სიები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="activity.html"><span>სათემო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="profile.html"><span>პროფილი</span><span class="mmlink-arrow">→</span></a></li>
+  </ul>
+  <div class="mobile-menu-footer">
+    <button class="mobile-signin signin">შესვლა / რეგისტრაცია</button>
+    <img src="logo.png" alt="ვერანი" style="height:28px;width:auto;opacity:0.4;display:block;"/>
+  </div>
+</div>
+
+
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="ნავიგაცია" aria-modal="true">
+  <ul class="mobile-menu-links">
+    <li><a href="index.html"><span>მთავარი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="search.html"><span>კატალოგი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="tv.html"><span>სერიალები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="georgian.html"><span>ქართული კინო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="theater.html"><span>თეატრი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="lists.html"><span>სიები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="activity.html"><span>სათემო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="profile.html"><span>პროფილი</span><span class="mmlink-arrow">→</span></a></li>
+  </ul>
+  <div class="mobile-menu-footer">
+    <button class="mobile-signin signin">შესვლა / რეგისტრაცია</button>
+    <img src="logo.png" alt="ვერანი" style="height:28px;width:auto;opacity:0.4;display:block;"/>
+  </div>
+</div>
+
+<!-- S1: OPENING -->
+<section class="s-open">
+  <div class="s-open-inner">
+    <h1 class="fade-up">ვერანი —<br><em>შენი კინო<br>სივრცე</em></h1>
+    <p class="s-open-sub fade-up">შეაფასე. დაწერე. შეინახე. ქართულად, შენი კულტურით.</p>
+    <div class="s-open-btns fade-up">
+      <button class="btn-red signin">დარეგისტრირდი</button>
     </div>
   </div>
+</section>
 
-  <!-- SEARCH -->
-  <section class="search-section">
-    <div class="search-label">იპოვე <em>შენი შემდეგი ფილმი</em></div>
-    <div class="search-wrapper">
-      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="text" id="searchInput" placeholder="ფილმის ძებნა..." autocomplete="off"/>
+<!-- S2: FEATURES -->
+<section class="s-features">
+  <div class="sec-tag fade-up">შეძლებები</div>
+  <h2 class="sec-h fade-up">რას შეგიძლია გააკეთო</h2>
+  <div class="feature-list">
+    <div class="feature-item fade-up">
+      <span class="feat-num">01</span>
+      <span class="feat-text">შეაფასე ფილმები ★★★★★</span>
+      
     </div>
-    <div id="searchResults" class="search-grid"></div>
-  </section>
-
-  <!-- TRENDING -->
-  <section class="trending">
-    <div class="section-header">
-      <h2>ამ კვირის ტრენდი</h2>
-      <span class="see-all">ყველა →</span>
+    <div class="feature-item fade-up">
+      <span class="feat-num">02</span>
+      <span class="feat-text">დაწერე რეცენზიები</span>
+      
     </div>
-    <div class="trending-grid" id="trendingGrid"></div>
-  </section>
-
-  <!-- STATS -->
-  <div class="stats-strip">
-    <div class="stat-block">
-      <div class="stat-n">8,400<span>+</span></div>
-      <div class="stat-l">Georgian films in the database</div>
+    <div class="feature-item fade-up">
+      <span class="feat-num">03</span>
+      <span class="feat-text">შეინახე საყურებელი სიაში</span>
+      
     </div>
-    <div class="stat-block">
-      <div class="stat-n">500<span>+</span></div>
-      <div class="stat-l">Native Georgian grape varieties</div>
+    <div class="feature-item fade-up">
+      <span class="feat-num">04</span>
+      <span class="feat-text">შექმენი შენი ფილმის დღიური</span>
+      
     </div>
-    <div class="stat-block">
-      <div class="stat-n">1</div>
-      <div class="stat-l">Language that matters here</div>
+    <div class="feature-item fade-up">
+      <span class="feat-num">05</span>
+      <span class="feat-text">აირჩიე 4 საყვარელი ფილმი</span>
+      
     </div>
   </div>
+</section>
 
-  <!-- CTA -->
-  <section class="cta-banner">
-    <p class="cta-geo">კინო არ არის მხოლოდ გასართობი.</p>
-    <p class="cta-en">Film is memory. Join the conversation.</p>
-    <button class="btn-primary">შემოუერთდი Verani-ს</button>
-  </section>
 
-  <footer class="footer">
-    <div class="footer-logo">VER<span>A</span>NI</div>
-    <p>© 2025 Verani · Tbilisi, Georgia</p>
-  </footer>
 
-  <script src="intro.js"></script>
+<!-- S4: COMMUNITY -->
+<section class="s-community">
+  <div class="sec-tag fade-up">ვერანელები</div>
+  <h2 class="sec-h fade-up">ხმები ვერანიდან</h2>
+  <div class="reviews-wrap">
+    <div class="rev-card fade-up">
+      <div class="rev-film">მონანიება</div>
+      <div class="rev-user">@nino.gel</div>
+      <div class="rev-stars">★★★★★</div>
+      <div class="rev-text">"ეს ფილმი სხვანაირად დამრჩა — ისეთი, რომ სიტყვები ვერ ჰყოფნის."</div>
+    </div>
+    <div class="rev-card fade-up">
+      <div class="rev-film">Tangerines</div>
+      <div class="rev-user">@giorgi.k</div>
+      <div class="rev-stars">★★★★★</div>
+      <div class="rev-text">"ყოველ ნახვაზე რაღაც ახალს ვამჩნევ. ეს კინოა."</div>
+    </div>
+    <div class="rev-card fade-up">
+      <div class="rev-film">Beginning</div>
+      <div class="rev-user">@mariam.j</div>
+      <div class="rev-stars">★★★★☆</div>
+      <div class="rev-text">"მარეკე ფოლგერი სასწაულია. ქართული კინოს ახალი ეპოქა."</div>
+    </div>
+    <div class="rev-card fade-up">
+      <div class="rev-film">In Bloom</div>
+      <div class="rev-user">@luka.ts</div>
+      <div class="rev-stars">★★★★★</div>
+      <div class="rev-text">"თბილისი 90-იანებში — ეს ჩვენი ისტორიაა."</div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<!-- S7: FINAL CTA -->
+<section class="s-cta">
+  <div class="s-cta-bg">VERANI</div>
+  <div class="s-cta-inner fade-up">
+    
+    <h2>დარეგისტრირდი<br>და დაიწყე</h2>
+    <button class="btn-red lg signin">შესვლა / რეგისტრაცია</button>
+  </div>
+</section>
+
+<footer class="footer">
+  <a href="index.html" style="text-decoration:none;display:flex;align-items:center;"><img src="logo.png" alt="ვერანი" style="height:22px;width:auto;opacity:0.45;display:block;filter:grayscale(30%);"/></a>
+  <div class="footer-links">
+    <span onclick="vNavigate('georgian.html')">ქართული კინო</span><span onclick="vNavigate('theater.html')">თეატრი</span><span onclick="vNavigate('activity.html')">სათემო</span>
+  </div>
+  <p class="footer-copy">© 2025 ვერანი · თბილისი</p>
+</footer>
+
 <script src="app.js"></script>
 <script src="auth.js"></script>
 
+<script>
+// scroll fade-in
+var faders = document.querySelectorAll('.fade-up');
+var obs = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
+},{ threshold:0.12 });
+faders.forEach(function(f){ obs.observe(f); });
+
+// disc tabs
+document.querySelectorAll('.disc-tab').forEach(function(tab){
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.disc-tab').forEach(function(t){ t.classList.remove('on'); });
+    tab.classList.add('on');
+    var map = {'ტრენდში':'trending','პოპულარული':'popular','ქართული კინო':'georgian'};
+    if(window.loadDisc) loadDisc(map[tab.textContent]||'trending');
+  });
+});
+</script>
+
+
+<script src="nav.js"></script>
+<script src="microanimations.js"></script>
+<script src="parallax.js"></script>
+<script src="grain.js"></script>
+<script src="empty-states.js"></script>
+<script src="transitions.js"></script>
+<script src="onboarding.js"></script>
 </body>
 </html>

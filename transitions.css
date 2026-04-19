@@ -1,0 +1,227 @@
+/* ═══════════════════════════════════════════
+   VERANI — Transitions & Skeleton System
+═══════════════════════════════════════════ */
+
+/* ── PAGE CURTAIN ── */
+#v-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  pointer-events: none;
+  /* starts solid on page load */
+  opacity: 1;
+}
+
+/* entering page: curtain fades + lifts away */
+#v-curtain.v-curtain-out {
+  animation: curtain-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+/* leaving page: curtain drops in */
+#v-curtain.v-curtain-in {
+  opacity: 0;
+  animation: curtain-in 0.38s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+@keyframes curtain-out {
+  0%   { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes curtain-in {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ── SHIMMER BASE ── */
+/* Apply .skel to any element that needs a skeleton shimmer */
+.skel {
+  position: relative;
+  overflow: hidden;
+  background: #0d0d0d;
+  border-radius: 0;
+}
+.skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 240, 232, 0.045) 40%,
+    rgba(245, 240, 232, 0.08) 50%,
+    rgba(245, 240, 232, 0.045) 60%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* rounded variant */
+.skel-r { border-radius: 3px; }
+
+/* ── MOVIE DETAIL SKELETON ── */
+.movie-skel {
+  padding-top: 0;
+}
+.movie-skel-hero {
+  height: 70vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 52px 64px;
+}
+.movie-skel-bg {
+  position: absolute;
+  inset: 0;
+  background: #080808;
+}
+.movie-skel-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 48px;
+  align-items: flex-end;
+  width: 100%;
+}
+.movie-skel-poster {
+  width: 160px;
+  height: 240px;
+  flex-shrink: 0;
+}
+.movie-skel-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 4px;
+}
+.skel-line { height: 14px; }
+.skel-line-sm { height: 11px; }
+.skel-title { height: 52px; width: 60%; }
+.skel-sub   { height: 22px; width: 35%; }
+.skel-block { height: 72px; width: 90%; max-width: 520px; }
+.skel-meta  { display: flex; gap: 24px; }
+.skel-meta-item { height: 40px; width: 80px; }
+.skel-tags  { display: flex; gap: 8px; }
+.skel-tag   { height: 24px; width: 72px; }
+.skel-actions { display: flex; gap: 10px; margin-top: 8px; }
+.skel-btn   { height: 42px; width: 160px; }
+.skel-btn-sm { height: 42px; width: 110px; }
+
+/* ── POSTER CARD SKELETON (enhanced) ── */
+.pc-skel {
+  position: relative;
+  overflow: hidden;
+  background: #0d0d0d;
+  aspect-ratio: 2/3;
+}
+.pc-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245,240,232,0.04) 40%,
+    rgba(182,191,193,0.1) 50%,
+    rgba(245,240,232,0.04) 60%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* stagger card shimmer so they don't all pulse in sync */
+.pc-skel:nth-child(2)::after { animation-delay: .15s; }
+.pc-skel:nth-child(3)::after { animation-delay: .30s; }
+.pc-skel:nth-child(4)::after { animation-delay: .45s; }
+.pc-skel:nth-child(5)::after { animation-delay: .60s; }
+.pc-skel:nth-child(6)::after { animation-delay: .75s; }
+.pc-skel:nth-child(7)::after { animation-delay: .90s; }
+.pc-skel:nth-child(8)::after { animation-delay: .20s; }
+
+/* ── PROFILE SKELETON ── */
+.profile-skel-header {
+  padding: 56px 52px 48px;
+  border-bottom: 0.5px solid rgba(182,191,193,0.1);
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+.skel-avatar { width: 88px; height: 88px; border-radius: 50%; flex-shrink: 0; }
+.skel-profile-info { flex: 1; display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.skel-name  { height: 28px; width: 220px; }
+.skel-handle{ height: 14px; width: 140px; }
+.skel-bio   { height: 14px; width: 85%; margin-top: 4px; }
+.skel-stats { display: flex; gap: 20px; margin-top: 12px; }
+.skel-stat  { height: 44px; width: 68px; }
+
+/* ── HERO CELL SKELETON (homepage) ── */
+.hc-skel {
+  position: relative;
+  overflow: hidden;
+  background: #080808;
+}
+.hc-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    rgba(182,191,193,0.05) 50%,
+    transparent 100%
+  );
+  background-size: 200% 200%;
+  animation: hero-shimmer 2.5s ease-in-out infinite alternate;
+}
+@keyframes hero-shimmer {
+  0%   { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+/* ── TRENDING ROW SKELETON ── */
+.trend-skel-row {
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* ── EPISODE SKELETON ── */
+.ep-skel-row {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 0.5px solid rgba(182,191,193,0.1);
+  align-items: center;
+}
+.skel-ep-num   { width: 28px; height: 20px; flex-shrink: 0; }
+.skel-ep-still { width: 100px; height: 56px; flex-shrink: 0; }
+.skel-ep-info  { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.skel-ep-title { height: 14px; width: 70%; }
+.skel-ep-meta  { height: 11px; width: 40%; }
+
+/* ── FADE-IN for content appearing after skeleton ── */
+.v-appear {
+  animation: v-appear 0.5s ease both;
+}
+@keyframes v-appear {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .movie-skel-hero { padding: 0 20px 48px; height: 55vh; }
+  .movie-skel-content { flex-direction: column; gap: 20px; align-items: flex-start; }
+  .movie-skel-poster { width: 100px; height: 150px; }
+  .skel-title { height: 38px; }
+  .profile-skel-header { padding: 36px 20px 36px; flex-direction: column; }
+}

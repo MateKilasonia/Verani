@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verani — Show</title>  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transitions.css">
+  <link rel="stylesheet" href="empty-states.css">
+  <link rel="stylesheet" href="movie.css">
+  <link rel="stylesheet" href="auth.css">
+  <style>
+    /* TV-specific styles on top of movie.css */
+    .tv-seasons { padding: 56px 52px; border-top: 0.5px solid var(--border); }
+    .seasons-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+    .season-card {
+      background: var(--s2);
+      border: 0.5px solid var(--border);
+      padding: 16px 20px 18px;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      min-width: 140px;
+    }
+    .season-card:hover { border-color: var(--red); background: var(--s3); }
+    .season-num {
+      font-family: 'DachiTheLynx', sans-serif;
+      font-size: 28px; letter-spacing: .04em;
+      color: var(--text); line-height: 1; margin-bottom: 4px;
+    }
+    .season-eps { font-size: 11px; color: var(--dim); letter-spacing: .04em; }
+    .season-year { font-size: 11px; color: var(--red); margin-top: 6px; }
+
+    .tv-network {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tv-network-badge {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: 4px 12px;
+      border: 0.5px solid var(--border);
+      color: var(--dim);
+    }
+    .tv-status {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 4px 12px;
+    }
+    .tv-status.airing { color: #22c55e; border: 0.5px solid rgba(34,197,94,.3); }
+    .tv-status.ended  { color: var(--dim); border: 0.5px solid var(--border); }
+
+    /* episode list */
+    .episodes-section { padding: 0 52px 80px; }
+    .ep-list { display: flex; flex-direction: column; gap: 0; margin-top: 24px; }
+    .ep-row {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 16px 0; border-bottom: 0.5px solid var(--border);
+      cursor: default;
+    }
+    .ep-row:first-child { border-top: 0.5px solid var(--border); }
+    .ep-num {
+      font-family: 'DachiTheLynx', sans-serif;
+      font-size: 20px; color: var(--dim);
+      width: 28px; flex-shrink: 0; text-align: right; padding-top: 2px;
+    }
+    .ep-still {
+      width: 100px; height: 56px; object-fit: cover;
+      flex-shrink: 0; background: var(--s2);
+    }
+    .ep-info { flex: 1; }
+    .ep-title {
+      font-family: 'Mersad', serif;
+      font-size: 14px; font-weight: 400; color: var(--text);
+      margin-bottom: 4px;
+    }
+    .ep-meta { font-size: 11px; color: var(--dim); margin-bottom: 6px; letter-spacing: .03em; }
+    .ep-overview {
+      font-size: 12px; font-weight: 300; color: var(--muted);
+      line-height: 1.55;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ep-rating { font-size: 12px; color: var(--red); flex-shrink: 0; padding-top: 2px; }
+
+    .season-selector {
+      display: flex; gap: 6px; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .ss-btn {
+      font-family: 'Mersad', sans-serif;
+      font-size: 11px; font-weight: 300; letter-spacing: .06em;
+      padding: 7px 16px; background: none;
+      color: var(--dim); border: 0.5px solid var(--border);
+      cursor: pointer; transition: all .2s;
+    }
+    .ss-btn.on { color: #fff; background: var(--red); border-color: var(--red); }
+    .ss-btn:hover:not(.on) { color: var(--muted); }
+
+    @media (max-width: 768px) {
+      .tv-seasons, .episodes-section { padding-left: 20px; padding-right: 20px; }
+      .ep-still { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo" style="display:flex;align-items:center;text-decoration:none;"><img src="logo.png" alt="ვერანი" style="height:32px;width:auto;display:block;"/></a>
+          <ul class="nav-links">
+    <li onclick="vNavigate('index.html')">მთავარი</li>
+    <li class="nav-dropdown" id="navCatalog">
+      <button class="nav-dropdown-label" style="color:var(--text);" onclick="toggleCatalog()">
+        კატალოგი
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <a href="search.html?type=movie" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/></svg> ყველა ფილმი</a>
+        <a href="tv.html" class="nav-dd-item" style="color:var(--text);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> სერიალები</a>
+        <a href="georgian.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> ქართული კინო</a>
+        <a href="theater.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10s3-3 9-3 9 3 9 3v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M12 7V4"/></svg> თეატრი</a>
+      </div>
+    </li>
+    <li onclick="vNavigate('lists.html')">სიები</li>
+    <li onclick="vNavigate('activity.html')">სათემო</li>
+    <li onclick="vNavigate('profile.html')">პროფილი</li>
+  </ul>
+  <div class="nav-search-widget" id="navSearchWidget">
+    <button class="nav-search-btn" id="navSearchToggle" aria-label="ძებნა">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <div class="nav-search-panel" id="navSearchPanel">
+      <input class="nav-search-input" id="navSearchInput" type="text" placeholder="ძებნა..." autocomplete="off" spellcheck="false"/>
+      <button class="nav-search-close" id="navSearchClose">✕</button>
+    </div>
+    <div class="nav-search-results" id="navSearchResults"></div>
+  </div>
+  <button class="back-btn" onclick="history.back()">← უკან</button>
+  <button class="nav-burger" id="navBurger" aria-label="მენიუს გახსნა" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="ნავიგაცია" aria-modal="true">
+  <ul class="mobile-menu-links">
+    <li><a href="index.html"><span>მთავარი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="search.html"><span>კატალოგი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="tv.html"><span>სერიალები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="georgian.html"><span>ქართული კინო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="theater.html"><span>თეატრი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="lists.html"><span>სიები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="activity.html"><span>სათემო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="profile.html"><span>პროფილი</span><span class="mmlink-arrow">→</span></a></li>
+  </ul>
+  <div class="mobile-menu-footer">
+    <button class="mobile-signin signin">შესვლა / რეგისტრაცია</button>
+    <img src="logo.png" alt="ვერანი" style="height:28px;width:auto;opacity:0.4;display:block;"/>
+  </div>
+</div>
+
+<div id="showDetail">
+  <div class="movie-skel v-appear">
+    <div class="movie-skel-hero">
+      <div class="movie-skel-bg skel"></div>
+      <div class="movie-skel-content">
+        <div class="movie-skel-poster skel"></div>
+        <div class="movie-skel-info">
+          <div class="skel-tags"><div class="skel skel-tag"></div><div class="skel skel-tag"></div></div>
+          <div class="skel skel-title"></div>
+          <div class="skel skel-sub"></div>
+          <div class="skel-meta">
+            <div class="skel skel-meta-item"></div>
+            <div class="skel skel-meta-item"></div>
+            <div class="skel skel-meta-item"></div>
+            <div class="skel skel-meta-item"></div>
+          </div>
+          <div class="skel skel-block"></div>
+          <div class="skel-actions">
+            <div class="skel skel-btn"></div>
+            <div class="skel skel-btn-sm"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="nav.js"></script>
+<script src="microanimations.js"></script>
+<script src="parallax.js"></script>
+<script src="grain.js"></script>
+<script src="auth.js"></script>
+<script>
+const API_KEY = 'b2bbaf65660c4562c7fbb59c27441378';
+const BASE    = 'https://api.themoviedb.org/3';
+const IMG     = 'https://image.tmdb.org/t/p';
+
+const params = new URLSearchParams(window.location.search);
+const showId = params.get('id');
+const detail = document.getElementById('showDetail');
+
+// localStorage helpers
+function getWatchlist() { return JSON.parse(localStorage.getItem('verani_watchlist_tv') || '[]'); }
+function getRatings()   { return JSON.parse(localStorage.getItem('verani_ratings_tv') || '[]'); }
+function isInWatchlist(id) { return getWatchlist().some(s => s.id === id); }
+function getRated(id)      { return getRatings().find(r => r.id === id); }
+
+function saveWatchlist(show) {
+  const list = getWatchlist();
+  if (list.some(s => s.id === show.id)) return;
+  list.unshift({ id:show.id, name:show.name, poster:show.poster_path, date:new Date().toISOString() });
+  localStorage.setItem('verani_watchlist_tv', JSON.stringify(list));
+}
+function saveRating(show, rating) {
+  const list = getRatings().filter(r => r.id !== show.id);
+  list.unshift({ id:show.id, name:show.name, poster:show.poster_path, rating, date:new Date().toISOString() });
+  localStorage.setItem('verani_ratings_tv', JSON.stringify(list));
+}
+
+function showToast(msg) {
+  let t = document.getElementById('vtv-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'vtv-toast';
+    t.className = 'v-toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function starsHTML(existing) {
+  return `<div class="star-section">
+    <div class="star-section-title">${existing ? 'შეფასდა: ' + '★'.repeat(existing) : 'შეაფასე სერიალი'}</div>
+    <div class="stars">
+      ${[1,2,3,4,5].map(i => `<span class="star${existing && i<=existing?' active':''}" data-val="${i}">★</span>`).join('')}
+    </div>
+    <div class="star-label"></div>
+  </div>`;
+}
+
+function initStars(show) {
+  const stars = detail.querySelectorAll('.star');
+  const label = detail.querySelector('.star-label');
+  stars.forEach(star => {
+    star.addEventListener('mouseenter', () => {
+      const v = +star.dataset.val;
+      stars.forEach(s => s.classList.toggle('active', +s.dataset.val <= v));
+    });
+    star.addEventListener('mouseleave', () => {
+      const r = getRated(show.id);
+      stars.forEach(s => s.classList.toggle('active', r && +s.dataset.val <= r.rating));
+    });
+    star.addEventListener('click', () => {
+      const v = +star.dataset.val;
+      saveRating(show, v);
+      stars.forEach(s => s.classList.toggle('active', +s.dataset.val <= v));
+      label.textContent = `შეფასდა: ${'★'.repeat(v)}`;
+      showToast(`"${show.name}" შეფასდა ${v} ★-ით`);
+    });
+  });
+}
+
+function formatRuntime(mins) {
+  if (!mins) return '—';
+  return mins >= 60 ? `${Math.floor(mins/60)}სთ ${mins%60}წთ` : `${mins}წთ`;
+}
+
+async function loadShow() {
+  if (!showId) { detail.innerHTML=''; detail.appendChild(vsTVNotFound()); return; }
+  try {
+    const [showRes, credRes] = await Promise.all([
+      fetch(`${BASE}/tv/${showId}?api_key=${API_KEY}&language=ka`),
+      fetch(`${BASE}/tv/${showId}/credits?api_key=${API_KEY}`)
+    ]);
+    const show = await showRes.json();
+    const cred = await credRes.json();
+    document.title = `Verani — ${show.name}`;
+    renderShow(show, cred);
+  } catch(e) {
+    detail.innerHTML=''; detail.appendChild(vsNetworkError(function(){ detail.innerHTML=''; loadShow(); }));
+  }
+}
+
+function renderShow(show, cred) {
+  const backdrop = show.backdrop_path ? `${IMG}/original${show.backdrop_path}` : null;
+  const poster   = show.poster_path   ? `${IMG}/w500${show.poster_path}`       : '';
+  const genres   = (show.genres||[]).map(g=>`<span class="genre-tag">${g.name}</span>`).join('');
+  const creators = (show.created_by||[]).map(c=>c.name).join(', ');
+  const cast     = (cred.cast||[]).slice(0,6).map(p=>p.name).join(', ');
+  const rated    = getRated(show.id);
+  const statusClass = show.status==='Returning Series'||show.status==='In Production' ? 'airing' : 'ended';
+  const statusLabel = show.status==='Returning Series' ? 'გადის' : show.status==='Ended' ? 'დასრულდა' : show.status||'';
+  const years = show.first_air_date ? show.first_air_date.slice(0,4) + (show.status==='Ended'&&show.last_air_date ? '–'+show.last_air_date.slice(0,4) : '–') : '';
+  const networks = (show.networks||[]).map(n=>`<span class="tv-network-badge">${n.name}</span>`).join('');
+  const epRuntime = show.episode_run_time && show.episode_run_time[0] ? formatRuntime(show.episode_run_time[0]) : '—';
+
+  detail.innerHTML = `
+    <div class="movie-hero">
+      ${backdrop ? `<div class="hero-backdrop" style="background-image:url('${backdrop}')"></div>` : ''}
+      <div class="hero-gradient"></div>
+      <div class="hero-content">
+        ${poster ? `<div class="hero-poster"><img src="${poster}" alt="${show.name}"/></div>` : ''}
+        <div class="hero-info">
+          <div class="movie-genres">${genres}</div>
+          <h1 class="movie-title">${show.name}</h1>
+          ${show.original_name&&show.original_name!==show.name?`<div style="font-family:'Mersad',serif;font-size:16px;font-weight:300;color:var(--muted);margin-bottom:16px;font-style:italic;">${show.original_name}</div>`:''}
+
+          <div class="tv-network">
+            ${networks}
+            <span class="tv-status ${statusClass}">${statusLabel}</span>
+          </div>
+
+          <div class="movie-meta">
+            <div class="meta-item">
+              <span class="meta-label">რეიტინგი</span>
+              <span class="meta-value rating">★ ${show.vote_average?show.vote_average.toFixed(1):'—'}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">წლები</span>
+              <span class="meta-value">${years}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">სეზონები</span>
+              <span class="meta-value">${show.number_of_seasons||'—'}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">სერიები</span>
+              <span class="meta-value">${show.number_of_episodes||'—'}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">სერიის ხანგრძ.</span>
+              <span class="meta-value">${epRuntime}</span>
+            </div>
+            ${creators?`<div class="meta-item"><span class="meta-label">შემქმნელი</span><span class="meta-value">${creators}</span></div>`:''}
+          </div>
+
+          ${show.overview?`<p class="movie-overview">${show.overview}</p>`:''}
+          ${cast?`<p style="font-size:13px;color:var(--muted);font-weight:300;margin-bottom:32px;"><span style="color:var(--dim);font-size:9px;letter-spacing:.18em;text-transform:uppercase;display:block;margin-bottom:6px;">მსახიობები</span>${cast}</p>`:''}
+
+          ${starsHTML(rated?.rating)}
+
+          <div class="movie-actions">
+            <button class="btn-primary" id="wBtn">+ სანახავ სიაში</button>
+            <button class="btn-outline" onclick="navigator.share?navigator.share({title:'${show.name}',url:location.href}):navigator.clipboard.writeText(location.href).then(()=>showToast('ბმული დაკოპირდა ✓'))">გაზიარება</button>
+            <button class="btn-outline" onclick="history.back()">← უკან</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // watchlist button
+  const wBtn = document.getElementById('wBtn');
+  function updateWBtn() {
+    const inList = isInWatchlist(show.id);
+    wBtn.textContent = inList ? '✓ სიაშია' : '+ სანახავ სიაში';
+    wBtn.style.background = inList ? 'transparent' : '';
+    wBtn.style.border = inList ? '0.5px solid rgba(166,44,55,.35)' : '';
+    wBtn.style.color = inList ? 'var(--red)' : '';
+  }
+  updateWBtn();
+  wBtn.addEventListener('click', () => {
+    if (isInWatchlist(show.id)) { showToast('უკვე სიაშია'); return; }
+    saveWatchlist(show); updateWBtn();
+    showToast(`"${show.name}" სიაში დაემატა ✓`);
+  });
+
+  detail.style.animation = 'v-appear 0.5s ease both';
+  initStars(show);
+
+  // load seasons
+  renderSeasons(show);
+}
+
+function renderSeasons(show) {
+  const seasons = (show.seasons||[]).filter(s=>s.season_number>0);
+  if (!seasons.length) return;
+
+  const sec = document.createElement('div');
+  sec.className = 'tv-seasons';
+  sec.innerHTML = `
+    <div class="sec-tag">სეზონები</div>
+    <h2 class="sec-h" style="margin-bottom:28px;">სეზონები</h2>
+    <div class="seasons-grid">
+      ${seasons.map(s=>`
+        <div class="season-card" data-s="${s.season_number}">
+          <div class="season-num">S${String(s.season_number).padStart(2,'0')}</div>
+          <div class="season-eps">${s.episode_count} სერია</div>
+          ${s.air_date?`<div class="season-year">${s.air_date.slice(0,4)}</div>`:''}
+        </div>`).join('')}
+    </div>
+  `;
+  detail.appendChild(sec);
+
+  // episodes section
+  const epSec = document.createElement('div');
+  epSec.className = 'episodes-section';
+  epSec.innerHTML = `
+    <div class="sec-tag">სერიები</div>
+    <h2 class="sec-h" style="margin-bottom:24px;">სერიები</h2>
+    <div class="season-selector" id="seasonSelector">
+      ${seasons.map((s,i)=>`<button class="ss-btn${i===0?' on':''}" data-s="${s.season_number}">სეზ. ${s.season_number}</button>`).join('')}
+    </div>
+    <div class="ep-list" id="epList">
+      <div class="loading"><div class="spinner"></div><p>იტვირთება...</p></div>
+    </div>
+  `;
+  detail.appendChild(epSec);
+
+  // load first season episodes
+  loadEpisodes(show.id, seasons[0].season_number);
+
+  // season card click
+  sec.querySelectorAll('.season-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const s = +card.dataset.s;
+      loadEpisodes(show.id, s);
+      document.querySelectorAll('.ss-btn').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
+      epSec.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  epSec.querySelectorAll('.ss-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ss-btn').forEach(b=>b.classList.toggle('on',b===btn));
+      loadEpisodes(show.id, +btn.dataset.s);
+    });
+  });
+}
+
+async function loadEpisodes(showId, seasonNum) {
+  const epList = document.getElementById('epList');
+  if (!epList) return;
+  // skeleton rows
+  epList.innerHTML = Array(6).fill(0).map((_, i) => `
+    <div class="ep-skel-row" style="animation-delay:${i*0.06}s">
+      <div class="skel skel-ep-num"></div>
+      <div class="skel skel-ep-still"></div>
+      <div class="skel-ep-info">
+        <div class="skel skel-ep-title skel-r"></div>
+        <div class="skel skel-ep-meta skel-r"></div>
+      </div>
+    </div>`).join('');
+  try {
+    const r = await fetch(`${BASE}/tv/${showId}/season/${seasonNum}?api_key=${API_KEY}`);
+    const d = await r.json();
+    const eps = d.episodes || [];
+    if (!eps.length) { epList.innerHTML = '<p style="color:var(--muted);padding:20px 0;font-size:14px;">სერიები ვერ მოიძებნა.</p>'; return; }
+    epList.innerHTML = eps.map(ep => {
+      const still = ep.still_path ? `<img class="ep-still" src="${IMG}/w300${ep.still_path}" alt="${ep.name}" loading="lazy"/>` : `<div class="ep-still" style="background:var(--s3);"></div>`;
+      return `
+        <div class="ep-row">
+          <div class="ep-num">${ep.episode_number}</div>
+          ${still}
+          <div class="ep-info">
+            <div class="ep-title">${ep.name||'სერია '+ep.episode_number}</div>
+            <div class="ep-meta">${ep.air_date||''} ${ep.runtime?'· '+formatRuntime(ep.runtime):''}</div>
+            ${ep.overview?`<div class="ep-overview">${ep.overview}</div>`:''}
+          </div>
+          ${ep.vote_average>0?`<div class="ep-rating">★ ${ep.vote_average.toFixed(1)}</div>`:''}
+        </div>`;
+    }).join('');
+  } catch(e) {
+    epList.innerHTML=''; epList.appendChild(vsNetworkError(function(){ loadEpisodes(showId, seasonNum); }));
+  }
+}
+
+loadShow();
+</script>
+<script src="empty-states.js"></script>
+<script src="transitions.js"></script>
+</body>
+</html>

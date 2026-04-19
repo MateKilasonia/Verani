@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verani — სიები</title>  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transitions.css">
+  <link rel="stylesheet" href="empty-states.css">
+  <link rel="stylesheet" href="auth.css">
+  <style>
+    body { padding-top: 60px; }
+
+    .lp-hero { padding: 80px 52px 64px; border-bottom: 0.5px solid var(--border); display:flex; align-items:flex-end; justify-content:space-between; gap:32px; flex-wrap:wrap; }
+    .lp-hero h1 { font-family:'DachiTheLynx',sans-serif; font-size:clamp(64px,12vw,140px); line-height:.88; letter-spacing:-.01em; color:var(--text); }
+    .lp-hero h1 em { font-style:normal; color:var(--red); }
+
+    .lp-body { padding:56px 52px 80px; }
+
+    .lp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+
+    /* list card */
+    .lc { background:var(--surface); border:0.5px solid var(--border); cursor:pointer; transition:border-color .25s, transform .25s; }
+    .lc:hover { border-color:var(--red); transform:translateY(-3px); }
+    .lc-posters { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; height:110px; overflow:hidden; }
+    .lc-poster { background:var(--s3); overflow:hidden; }
+    .lc-poster img { width:100%; height:100%; object-fit:cover; opacity:.8; }
+    .lc-body { padding:18px 20px 20px; }
+    .lc-name { font-family:'Mersad',serif; font-size:16px; font-weight:700; color:var(--text); margin-bottom:5px; line-height:1.3; }
+    .lc-desc { font-size:12px; font-weight:300; color:var(--muted); line-height:1.5; margin-bottom:12px; -webkit-line-clamp:2; -webkit-box-orient:vertical; display:-webkit-box; overflow:hidden; }
+    .lc-foot { display:flex; justify-content:space-between; align-items:center; }
+    .lc-count { font-size:11px; color:var(--dim); }
+    .lc-count span { color:var(--red); font-weight:500; }
+    .lc-actions { display:flex; gap:8px; }
+    .lc-btn { font-size:11px; color:var(--dim); background:none; border:none; cursor:pointer; padding:3px 6px; transition:color .2s; }
+    .lc-btn:hover { color:var(--text); }
+    .lc-btn.del:hover { color:var(--red); }
+
+    /* new list card */
+    .lc-new { border:0.5px dashed rgba(166,44,55,.3); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:180px; cursor:pointer; transition:border-color .2s, background .2s; background:transparent; }
+    .lc-new:hover { border-color:var(--red); background:rgba(166,44,55,.03); }
+    .lc-new-plus { font-size:36px; color:var(--red); opacity:.5; line-height:1; }
+    .lc-new-label { font-family:'Mersad',serif; font-size:14px; font-weight:300; color:var(--muted); }
+
+    /* detail view */
+    #listDetail { display:none; }
+    .ld-hero { padding:80px 52px 56px; border-bottom:0.5px solid var(--border); position:relative; }
+    .ld-back { position:absolute; top:28px; left:52px; font-size:12px; font-weight:300; color:var(--muted); background:none; border:none; cursor:pointer; letter-spacing:.04em; transition:color .2s; }
+    .ld-back:hover { color:var(--text); }
+    .ld-top { display:flex; align-items:flex-end; justify-content:space-between; gap:32px; flex-wrap:wrap; }
+    .ld-name { font-family:'DachiTheLynx',sans-serif; font-size:clamp(52px,9vw,110px); line-height:.9; letter-spacing:-.01em; color:var(--text); margin-bottom:14px; }
+    .ld-desc { font-family:'Mersad',serif; font-size:15px; font-weight:300; color:var(--muted); line-height:1.7; max-width:520px; margin-bottom:16px; }
+    .ld-meta { font-size:11px; color:var(--dim); letter-spacing:.04em; }
+    .ld-meta span { color:var(--red); }
+    .ld-actions { display:flex; gap:10px; flex-shrink:0; }
+
+    .ld-films { padding:48px 52px 80px; }
+    .ld-film-list { display:flex; flex-direction:column; }
+
+    .ld-film-row { display:flex; align-items:center; gap:16px; padding:14px 0; border-bottom:0.5px solid var(--border); cursor:pointer; transition:background .15s; }
+    .ld-film-row:first-child { border-top:0.5px solid var(--border); }
+    .ld-film-row:hover { background:rgba(182,191,193,0.05); }
+    .ld-film-num { font-family:'DachiTheLynx',sans-serif; font-size:18px; color:var(--dim); width:28px; text-align:right; flex-shrink:0; }
+    .ld-film-poster { width:40px; height:60px; object-fit:cover; flex-shrink:0; background:var(--s2); display:block; }
+    .ld-film-title { font-family:'Mersad',serif; font-size:15px; font-weight:400; color:var(--text); flex:1; }
+    .ld-film-remove { font-size:16px; color:var(--dim); background:none; border:none; cursor:pointer; padding:4px 8px; transition:color .2s; flex-shrink:0; }
+    .ld-film-remove:hover { color:var(--red); }
+
+    .ld-empty { text-align:center; padding:80px 20px; }
+    .ld-empty p { font-family:'Mersad',serif; font-size:15px; font-weight:300; color:var(--muted); line-height:1.7; margin-bottom:24px; }
+
+    /* add film search in list detail */
+    .ld-add-film { margin-bottom:32px; display:flex; gap:10px; align-items:center; }
+    .ld-search { flex:1; background:var(--s2); border:0.5px solid var(--border); border-radius:12px; color:var(--text); font-family:'Mersad',sans-serif; font-size:14px; font-weight:300; padding:10px 14px; outline:none; transition:border-color .2s; }
+    .ld-search:focus { border-color:rgba(166,44,55,.4); }
+    .ld-search::placeholder { color:var(--dim); }
+    .ld-search-results { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:6px; margin-bottom:24px; max-height:320px; overflow-y:auto; }
+
+    @media (max-width:768px) {
+      .lp-hero,.lp-body,.ld-hero,.ld-films { padding-left:20px; padding-right:20px; }
+      .lp-hero { padding-top:60px; }
+      .ld-back { left:20px; }
+      .lp-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo" style="display:flex;align-items:center;text-decoration:none;"><img src="logo.png" alt="ვერანი" style="height:32px;width:auto;display:block;"/></a>
+          <ul class="nav-links">
+    <li onclick="vNavigate('index.html')">მთავარი</li>
+    <li class="nav-dropdown" id="navCatalog">
+      <button class="nav-dropdown-label" onclick="toggleCatalog()">
+        კატალოგი
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <a href="search.html?type=movie" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/></svg> ყველა ფილმი</a>
+        <a href="tv.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> სერიალები</a>
+        <a href="georgian.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> ქართული კინო</a>
+        <a href="theater.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10s3-3 9-3 9 3 9 3v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M12 7V4"/></svg> თეატრი</a>
+      </div>
+    </li>
+    <li onclick="vNavigate('lists.html')" style="color:var(--text);">სიები</li>
+    <li onclick="vNavigate('activity.html')">სათემო</li>
+    <li onclick="vNavigate('profile.html')">პროფილი</li>
+  </ul>
+  <div class="nav-search-widget" id="navSearchWidget">
+    <button class="nav-search-btn" id="navSearchToggle" aria-label="ძებნა">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <div class="nav-search-panel" id="navSearchPanel">
+      <input class="nav-search-input" id="navSearchInput" type="text" placeholder="ძებნა..." autocomplete="off" spellcheck="false"/>
+      <button class="nav-search-close" id="navSearchClose">✕</button>
+    </div>
+    <div class="nav-search-results" id="navSearchResults"></div>
+  </div>
+  <button class="nav-cta signin">შესვლა</button>
+  <button class="nav-burger" id="navBurger" aria-label="მენიუს გახსნა" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="ნავიგაცია" aria-modal="true">
+  <ul class="mobile-menu-links">
+    <li><a href="index.html"><span>მთავარი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="search.html"><span>კატალოგი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="tv.html"><span>სერიალები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="georgian.html"><span>ქართული კინო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="theater.html"><span>თეატრი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="lists.html"><span>სიები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="activity.html"><span>სათემო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="profile.html"><span>პროფილი</span><span class="mmlink-arrow">→</span></a></li>
+  </ul>
+  <div class="mobile-menu-footer">
+    <button class="mobile-signin signin">შესვლა / რეგისტრაცია</button>
+    <img src="logo.png" alt="ვერანი" style="height:28px;width:auto;opacity:0.4;display:block;"/>
+  </div>
+</div>
+
+<!-- LISTS VIEW -->
+<div id="listsView">
+  <div class="lp-hero">
+    <div>
+      <div class="sec-tag">ჩემი კოლექცია</div>
+      <h1>ჩემი <em>სიები</em></h1>
+    </div>
+    <button class="btn-red" onclick="openCreateListModal(function(l){ currentListId=null; renderListsView(); })">+ ახალი სია</button>
+  </div>
+  <div class="lp-body">
+    <div class="lp-grid" id="listsGrid"></div>
+  </div>
+</div>
+
+<!-- LIST DETAIL VIEW -->
+<div id="listDetail">
+  <div class="ld-hero">
+    <button class="ld-back" onclick="showListsView()">← სიები</button>
+    <div class="ld-top">
+      <div>
+        <div class="sec-tag">List</div>
+        <div class="ld-name" id="ldName"></div>
+        <div class="ld-desc" id="ldDesc"></div>
+        <div class="ld-meta"><span id="ldCount">0</span> ფილმი · <span id="ldDate" style="color:var(--dim);"></span></div>
+      </div>
+      <div class="ld-actions">
+        <button class="btn-red" id="ldAddBtn">+ ფილმის დამატება</button>
+        <button class="btn-outline" id="ldEditBtn">რედაქტირება</button>
+        <button class="btn-outline" id="ldDeleteBtn" style="color:rgba(166,44,55,.6);border-color:rgba(166,44,55,.2);">წაშლა</button>
+      </div>
+    </div>
+  </div>
+  <div class="ld-films">
+    <!-- add film search -->
+    <div id="ldAddSearch" style="display:none;">
+      <div class="ld-add-film">
+        <input class="ld-search" id="ldSearchInput" type="text" placeholder="ფილმის ძებნა..." autocomplete="off"/>
+        <button class="btn-outline" onclick="document.getElementById('ldAddSearch').style.display='none';document.getElementById('ldSearchInput').value='';document.getElementById('ldSearchResults').innerHTML='';">დახურვა</button>
+      </div>
+      <div class="ld-search-results" id="ldSearchResults"></div>
+    </div>
+    <div class="ld-film-list" id="ldFilmList"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <a href="index.html" style="text-decoration:none;display:flex;align-items:center;"><img src="logo.png" alt="ვერანი" style="height:22px;width:auto;opacity:0.45;display:block;filter:grayscale(30%);"/></a>
+  <div class="footer-links">
+    <span onclick="vNavigate('index.html')">მთავარი</span>
+    <span onclick="vNavigate('profile.html')">პროფილი</span>
+  </div>
+  <p class="footer-copy">© 2025 ვერანი · თბილისი</p>
+</footer>
+
+<script src="lists.js"></script>
+<script src="nav.js"></script>
+<script src="microanimations.js"></script>
+<script src="parallax.js"></script>
+<script src="grain.js"></script>
+<script src="auth.js"></script>
+<script>
+const API_KEY = 'b2bbaf65660c4562c7fbb59c27441378';
+const BASE    = 'https://api.themoviedb.org/3';
+const IMG     = 'https://image.tmdb.org/t/p/w500';
+
+var currentListId = null;
+var searchTimer;
+
+function showToast(msg) {
+  let t = document.getElementById('v-list-toast');
+  if (!t) { t=document.createElement('div'); t.id='v-list-toast'; t.className='v-toast'; document.body.appendChild(t); }
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ── VIEWS ──
+function showListsView() {
+  document.getElementById('listsView').style.display = 'block';
+  document.getElementById('listDetail').style.display = 'none';
+  currentListId = null;
+  renderListsView();
+}
+
+function showListDetail(id) {
+  currentListId = id;
+  document.getElementById('listsView').style.display = 'none';
+  document.getElementById('listDetail').style.display = 'block';
+  renderDetail();
+}
+
+// ── RENDER LISTS GRID ──
+function renderListsView() {
+  const lists = getLists();
+  const grid  = document.getElementById('listsGrid');
+  grid.innerHTML = '';
+
+  // new list card always first
+  const newCard = document.createElement('div');
+  newCard.className = 'lc lc-new';
+  newCard.innerHTML = '<div class="lc-new-plus">+</div><div class="lc-new-label">ახალი სია</div>';
+  newCard.onclick = () => openCreateListModal(l => renderListsView());
+  grid.appendChild(newCard);
+
+  if (!lists.length) return;
+
+  lists.forEach(list => {
+    const card = document.createElement('div');
+    card.className = 'lc fade-up';
+    const posters = [...list.films, null, null, null, null].slice(0,4);
+    card.innerHTML = `
+      <div class="lc-posters">
+        ${posters.map(f => f && f.poster
+          ? `<div class="lc-poster"><img src="${IMG}${f.poster}" loading="lazy"/></div>`
+          : '<div class="lc-poster"></div>'
+        ).join('')}
+      </div>
+      <div class="lc-body">
+        <div class="lc-name">${list.name}</div>
+        ${list.desc ? `<div class="lc-desc">${list.desc}</div>` : ''}
+        <div class="lc-foot">
+          <div class="lc-count"><span>${list.films.length}</span> ფილმი</div>
+          <div class="lc-actions">
+            <button class="lc-btn" data-edit="${list.id}">✎</button>
+            <button class="lc-btn del" data-del="${list.id}">✕</button>
+          </div>
+        </div>
+      </div>`;
+    card.addEventListener('click', e => {
+      if (e.target.closest('[data-edit]')) {
+        e.stopPropagation();
+        openCreateListModal(l => renderListsView(), list);
+        return;
+      }
+      if (e.target.closest('[data-del]')) {
+        e.stopPropagation();
+        if (confirm('"'+list.name+'" — წავშალო?')) { deleteList(list.id); renderListsView(); }
+        return;
+      }
+      showListDetail(list.id);
+    });
+    grid.appendChild(card);
+  });
+
+  // fade-up
+  document.querySelectorAll('.fade-up').forEach(el => {
+    if (!el.classList.contains('visible')) {
+      setTimeout(() => el.classList.add('visible'), 50);
+    }
+  });
+}
+
+// ── RENDER DETAIL ──
+function renderDetail() {
+  const list = getLists().find(l => l.id === currentListId);
+  if (!list) { showListsView(); return; }
+
+  document.title = 'Verani — ' + list.name;
+  document.getElementById('ldName').textContent = list.name;
+  document.getElementById('ldDesc').textContent = list.desc || '';
+  document.getElementById('ldCount').textContent = list.films.length;
+  document.getElementById('ldDate').textContent = formatListDate(list.updated);
+  document.getElementById('ldAddSearch').style.display = 'none';
+
+  const filmList = document.getElementById('ldFilmList');
+
+  if (!list.films.length) {
+    filmList.innerHTML=''; filmList.appendChild(vsEmptyListDetail(toggleAddSearch));
+  } else {
+    filmList.innerHTML = list.films.map((f, i) => `
+      <div class="ld-film-row" data-id="${f.id}">
+        <div class="ld-film-num">${i+1}</div>
+        <img class="ld-film-poster" src="${f.poster ? IMG+f.poster : ''}" alt="${f.title||''}"/>
+        <div class="ld-film-title">${f.title || f.name || ''}</div>
+        <button class="ld-film-remove" data-remove="${f.id}">✕</button>
+      </div>`).join('');
+
+    filmList.querySelectorAll('.ld-film-row').forEach(row => {
+      row.addEventListener('click', e => {
+        if (e.target.closest('[data-remove]')) {
+          e.stopPropagation();
+          const fid = parseInt(e.target.closest('[data-remove]').getAttribute('data-remove'));
+          removeFilmFromList(currentListId, fid);
+          renderDetail();
+          return;
+        }
+        location.href = 'movie.html?id=' + row.getAttribute('data-id');
+      });
+    });
+  }
+
+  // wire buttons
+  document.getElementById('ldAddBtn').onclick    = toggleAddSearch;
+  document.getElementById('ldEditBtn').onclick   = () => openCreateListModal(l => renderDetail(), list);
+  document.getElementById('ldDeleteBtn').onclick = () => {
+    if (confirm('"'+list.name+'" — წავშალო?')) { deleteList(currentListId); showListsView(); }
+  };
+}
+
+function toggleAddSearch() {
+  const el = document.getElementById('ldAddSearch');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if (el.style.display !== 'none') document.getElementById('ldSearchInput').focus();
+}
+
+// film search in detail
+document.getElementById('ldSearchInput').addEventListener('input', function() {
+  clearTimeout(searchTimer);
+  const q = this.value.trim();
+  const results = document.getElementById('ldSearchResults');
+  if (q.length < 2) { results.innerHTML=''; return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`${BASE}/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      results.innerHTML = '';
+      (d.results||[]).slice(0,8).forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'poster-card';
+        if (!m.poster_path) return;
+        card.innerHTML = `<img src="${IMG}${m.poster_path}" alt="${m.title}" loading="lazy"/><div class="poster-ov"><div class="po-title">${m.title}</div><div class="po-rat">+ დამატება</div></div>`;
+        card.addEventListener('click', () => {
+          addFilmToList(currentListId, { id:m.id, title:m.title, poster:m.poster_path });
+          showToast('"'+m.title+'" — დაემატა ✓');
+          document.getElementById('ldSearchInput').value = '';
+          results.innerHTML = '';
+          document.getElementById('ldAddSearch').style.display = 'none';
+          renderDetail();
+        });
+        results.appendChild(card);
+      });
+    } catch(e) {}
+  }, 320);
+});
+
+// ── check for ?id= in URL (direct link to a list) ──
+(function() {
+  const p = new URLSearchParams(window.location.search);
+  const id = p.get('id');
+  if (id) { showListDetail(id); } else { showListsView(); }
+})();
+</script>
+<script src="empty-states.js"></script>
+<script src="transitions.js"></script>
+</body>
+</html>

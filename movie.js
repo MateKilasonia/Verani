@@ -6,6 +6,39 @@ const movieDetail = document.getElementById("movieDetail");
 const params = new URLSearchParams(window.location.search);
 const movieId = params.get("id");
 
+// Render skeleton immediately while data loads
+movieDetail.innerHTML = `
+  <div class="movie-skel v-appear">
+    <div class="movie-skel-hero">
+      <div class="movie-skel-bg skel"></div>
+      <div class="movie-skel-content">
+        <div class="movie-skel-poster skel"></div>
+        <div class="movie-skel-info">
+          <div class="skel-tags">
+            <div class="skel skel-tag"></div>
+            <div class="skel skel-tag"></div>
+            <div class="skel skel-tag"></div>
+          </div>
+          <div class="skel skel-title"></div>
+          <div class="skel skel-sub"></div>
+          <div class="skel-meta">
+            <div class="skel skel-meta-item"></div>
+            <div class="skel skel-meta-item"></div>
+            <div class="skel skel-meta-item"></div>
+            <div class="skel skel-meta-item"></div>
+          </div>
+          <div class="skel skel-block"></div>
+          <div class="skel-actions">
+            <div class="skel skel-btn"></div>
+            <div class="skel skel-btn-sm"></div>
+            <div class="skel skel-btn-sm"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+`;
+
 // ── localStorage helpers ──
 function getWatchlist() { return JSON.parse(localStorage.getItem("verani_watchlist") || "[]"); }
 function getRatings() { return JSON.parse(localStorage.getItem("verani_ratings") || "[]"); }
@@ -35,7 +68,7 @@ function showToast(msg) {
     toast.id = "verani-toast";
     toast.style.cssText = `
       position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(12px);
-      background: #1c1c1c; color: #f0ece4; font-family: 'DM Sans', sans-serif;
+      background: #1c1c1c; color: #f0ece4; font-family: 'Mersad', sans-serif;
       font-size: 13px; font-weight: 400; padding: 12px 22px;
       border: 0.5px solid rgba(240,236,228,0.12); border-radius: 8px;
       opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 999;
@@ -97,9 +130,12 @@ function initStars(container, movie) {
       label.textContent = `შეფასდა: ${"★".repeat(val)}`;
       showToast(`"${movie.title}" შეფასდა ${val} ★-ით`);
 
-      // update watchlist button if it's showing
+      // update watchlist button if it is showing
       const wBtn = document.getElementById("watchlistBtn");
       if (wBtn) updateWatchlistBtn(wBtn, movie);
+
+      // open review modal after short delay
+      setTimeout(() => openReviewModal(movie, val), 400);
     });
   });
 }
@@ -109,14 +145,14 @@ function updateWatchlistBtn(btn, movie) {
   const inList = isInWatchlist(movie.id);
   btn.textContent = inList ? "✓ სიაში დამატებულია" : "+ სიაში დამატება";
   btn.style.background = inList ? "transparent" : "";
-  btn.style.border = inList ? "0.5px solid rgba(201,169,110,0.4)" : "";
-  btn.style.color = inList ? "#c9a96e" : "";
+  btn.style.border = inList ? "0.5px solid rgba(166,44,55,0.4)" : "";
+  btn.style.color = inList ? "var(--red)" : "";
 }
 
 // ── Fetch & display ──
 async function getMovieDetails() {
   if (!movieId) {
-    movieDetail.innerHTML = `<p style="padding:80px 48px;color:var(--text-muted);">ფილმი ვერ მოიძებნა.</p>`;
+    movieDetail.innerHTML=''; movieDetail.appendChild(vsMovieNotFound());
     return;
   }
   try {
@@ -130,16 +166,25 @@ async function getMovieDetails() {
     displayMovie(movie, credits);
   } catch (err) {
     console.error(err);
-    movieDetail.innerHTML = `<p style="padding:80px 48px;color:var(--text-muted);">შეცდომა ფილმის ჩატვირთვისას.</p>`;
+    movieDetail.innerHTML=''; movieDetail.appendChild(vsNetworkError(function(){ movieDetail.innerHTML=''; getMovieDetails(); }));
   }
 }
 
 function displayMovie(movie, credits) {
   const backdrop = movie.backdrop_path ? `${IMG_BASE}/original${movie.backdrop_path}` : null;
-  const poster = movie.poster_path ? `${IMG_BASE}/w500${movie.poster_path}` : `https://via.placeholder.com/500x750/141414/c9a96e?text=Verani`;
+  const poster = movie.poster_path ? `${IMG_BASE}/w500${movie.poster_path}` : `https://via.placeholder.com/500x750/141414/BB0000?text=Verani`;
   const genres = (movie.genres || []).map(g => `<span class="genre-tag">${g.name}</span>`).join("");
   const director = (credits.crew || []).find(p => p.job === "Director");
-  const cast = (credits.cast || []).slice(0, 4).map(p => p.name).join(", ");
+  const castMembers = (credits.cast || []).slice(0, 8);
+  const castGrid = castMembers.length ? `
+    <div class="cast-grid">
+      ${castMembers.map(p => `
+        <div class="cast-card">
+          <img class="cast-photo" src="${p.profile_path ? 'https://image.tmdb.org/t/p/w185'+p.profile_path : 'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'72\' height=\'72\'><rect width=\'72\' height=\'72\' fill=\'%23111\'/>\</svg>'}" alt="${p.name}" loading="lazy"/>
+          <div class="cast-name">${p.name}</div>
+          <div class="cast-char">${p.character || ''}</div>
+        </div>`).join('')}
+    </div>` : '';
   const rating = movie.vote_average ? `★ ${movie.vote_average.toFixed(1)}` : "—";
   const votes = movie.vote_count ? `${movie.vote_count.toLocaleString()} ხმა` : "";
   const existingRating = isRated(movie.id);
@@ -180,18 +225,22 @@ function displayMovie(movie, credits) {
         </div>
 
         ${movie.overview ? `<p class="movie-overview">${movie.overview}</p>` : ""}
-        ${cast ? `<p style="font-size:13px;color:var(--text-muted);font-weight:300;margin-bottom:36px;"><span style="color:var(--text-dim);font-size:10px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:6px;">მსახიობები</span>${cast}</p>` : ""}
+        ${castGrid}
 
         ${buildStars(existingRating?.rating)}
 
         <div class="movie-actions">
           <button class="btn-primary" id="watchlistBtn">+ სიაში დამატება</button>
-          <button class="btn-outline">გაზიარება</button>
-          <button class="btn-outline" onclick="history.back()">← უკან</button>
+          <button class="btn-action-list" id="addToListBtn">+ სიაში შენახვა</button>
+          <button class="btn-action-share" id="shareBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>გაზიარება</button>
+          
         </div>
       </div>
     </div>
   `;
+
+  // animate content in
+  movieDetail.style.animation = 'v-appear 0.5s ease both';
 
   // init stars with save logic
   initStars(movieDetail, movie);
@@ -209,15 +258,144 @@ function displayMovie(movie, credits) {
     showToast(`"${movie.title}" სიაში დაემატა ✓`);
   });
 
+  // add to list button
+  const atlBtn = document.getElementById("addToListBtn");
+  if (atlBtn) {
+    atlBtn.addEventListener("click", () => {
+      openAddToListModal({
+        id: movie.id,
+        title: movie.title,
+        poster: movie.poster_path
+      });
+    });
+  }
+
   // share button
-  document.querySelector(".btn-outline").addEventListener("click", () => {
+  const shareEl = document.getElementById("shareBtn"); if(shareEl) shareEl.addEventListener("click", () => {
     if (navigator.share) {
       navigator.share({ title: movie.title, url: window.location.href });
     } else {
-      navigator.clipboard.writeText(window.location.href);
-      showToast("ბმული დაკოპირდა ✓");
+      navigator.clipboard.writeText(window.location.href).then(()=>showToast("ბმული დაკოპირდა ✓"));
     }
   });
 }
 
 getMovieDetails();
+
+// ── REVIEW MODAL ────────────────────────────────────────────────────
+function getDiary() { return JSON.parse(localStorage.getItem("verani_diary") || "[]"); }
+
+function saveDiaryEntry(movie, rating, reviewText) {
+  const diary = getDiary().filter(e => e.id !== movie.id);
+  diary.unshift({
+    id: movie.id,
+    title: movie.title,
+    poster: movie.poster_path,
+    rating,
+    review: reviewText.trim(),
+    date: new Date().toISOString()
+  });
+  localStorage.setItem("verani_diary", JSON.stringify(diary));
+}
+
+function openReviewModal(movie, rating) {
+  // remove existing modal if any
+  const existing = document.getElementById("reviewModal");
+  if (existing) existing.remove();
+
+  const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+  const existing_entry = getDiary().find(e => e.id === movie.id);
+
+  const modal = document.createElement("div");
+  modal.id = "reviewModal";
+  modal.style.cssText = `
+    position:fixed; inset:0; z-index:8000;
+    background:rgba(0,0,0,0.85);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+    animation:rmFadeIn 0.3s ease;
+  `;
+
+  modal.innerHTML = `
+    <style>
+      @keyframes rmFadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+      #reviewModal textarea:focus { outline:none; border-color:rgba(166,44,55,0.5); }
+    </style>
+    <div style="
+      width:100%; max-width:520px;
+      background:#0d0d0d;
+      border:0.5px solid rgba(182,191,193,0.18);
+      border-radius:4px;
+      overflow:hidden;
+    ">
+      <!-- header -->
+      <div style="padding:28px 32px 20px; border-bottom:0.5px solid rgba(182,191,193,0.1);">
+        <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#a62c37;margin-bottom:10px;">Review</div>
+        <div style="font-family:'Mersad',Georgia,serif;font-size:22px;font-weight:700;color:#f5ecc2;margin-bottom:6px;">${movie.title}</div>
+        <div style="font-size:18px;color:#a62c37;letter-spacing:2px;">${stars}</div>
+      </div>
+
+      <!-- body -->
+      <div style="padding:24px 32px;">
+        <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(182,191,193,0.5);margin-bottom:10px;">შენი რეცენზია</div>
+        <textarea id="rmText" placeholder="რა გრძნობები გამოიწვია ამ ფილმმა?..."
+          style="
+            width:100%; min-height:140px;
+            background:#161616;
+            border:0.5px solid rgba(182,191,193,0.12);
+            border-radius:3px;
+            color:#f5ecc2;
+            font-family:'Mersad',Georgia,serif;
+            font-size:14px; font-weight:300;
+            line-height:1.7;
+            padding:14px 16px;
+            resize:vertical;
+          ">${existing_entry ? existing_entry.review || '' : ''}</textarea>
+      </div>
+
+      <!-- footer -->
+      <div style="padding:16px 32px 28px; display:flex; gap:12px; justify-content:flex-end;">
+        <button id="rmSkip" style="
+          font-family:'Mersad',sans-serif;
+          font-size:12px; font-weight:300;
+          letter-spacing:0.04em;
+          color:rgba(182,191,193,0.55);
+          background:none; border:none; cursor:pointer;
+          padding:10px 0;
+          border-bottom:1px solid rgba(182,191,193,0.2);
+        ">გამოტოვება</button>
+        <button id="rmSave" style="
+          font-family:'Mersad',Georgia,serif;
+          font-size:14px; font-weight:400;
+          color:#fff; background:#a62c37;
+          border:none; border-radius:3px;
+          padding:12px 32px; cursor:pointer;
+        ">შენახვა</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  // focus textarea
+  setTimeout(() => { const ta = document.getElementById("rmText"); if(ta) ta.focus(); }, 100);
+
+  function closeModal() { modal.style.opacity="0"; modal.style.transition="opacity 0.2s"; setTimeout(()=>modal.remove(),200); }
+
+  document.getElementById("rmSkip").addEventListener("click", closeModal);
+
+  document.getElementById("rmSave").addEventListener("click", () => {
+    const text = document.getElementById("rmText").value;
+    saveDiaryEntry(movie, rating, text);
+    closeModal();
+    showToast(text.trim() ? "რეცენზია შენახულია ✓" : "შეფასება შენახულია ✓");
+  });
+
+  // close on backdrop click
+  modal.addEventListener("click", (e) => { if(e.target === modal) closeModal(); });
+
+  // close on Escape
+  document.addEventListener("keydown", function esc(e) {
+    if(e.key === "Escape") { closeModal(); document.removeEventListener("keydown", esc); }
+  });
+}

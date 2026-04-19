@@ -27,6 +27,10 @@ document.querySelectorAll(".tab").forEach(tab => {
 
 // ── PROFILE HEADER ──
 function renderProfile() {
+  var skel = document.getElementById('profileSkel');
+  var real = document.getElementById('profileHeaderSection');
+  if (skel) skel.style.display = 'none';
+  if (real) { real.style.display = 'block'; real.style.animation = 'v-appear 0.5s ease both'; }
   const p = getProfile();
   document.getElementById("profileName").textContent = p.name;
   document.querySelector(".profile-handle").textContent = p.handle;
@@ -81,7 +85,22 @@ function starsString(n) { return "★".repeat(n) + "☆".repeat(5 - n); }
 async function renderRatings() {
   const grid = document.getElementById("ratingsGrid");
   const ratings = getRatings();
-  if (!ratings.length) { grid.innerHTML = `<div class="empty-state"><p>ჯერ არ გაქვს შეფასებული ფილმები.</p><a href="index.html" class="btn-primary" style="display:inline-block;margin-top:16px;text-decoration:none;">ფილმების ძებნა</a></div>`; return; }
+  if (!ratings.length) {
+    grid.innerHTML = '';
+    grid.appendChild(vsEmpty({
+      letter: '★',
+      tag: 'ჯერ ცარიელია',
+      icon: 'star',
+      small: true,
+      title: 'პირველი შეფასება',
+      sub: 'ნახე ფილმი — მიეცი ვარსკვლავები. შეფასებული ფილმები აქ გამოჩნდება.',
+      actions: [
+        { label: 'ფილმების ძებნა →', href: 'search.html' },
+        { label: 'პოპულარული', href: 'index.html', ghost: true }
+      ]
+    }));
+    return;
+  }
 
   const sort = document.getElementById("ratingSort").value;
   let sorted = [...ratings];
@@ -92,7 +111,7 @@ async function renderRatings() {
   grid.innerHTML = sorted.map(r => `
     <div class="rating-card" onclick="window.location.href='movie.html?id=${r.id}'">
       <button class="remove-btn" onclick="event.stopPropagation();removeRating(${r.id})">✕</button>
-      <img src="${r.poster ? IMG_URL + r.poster : 'https://via.placeholder.com/300x450/141414/c9a96e?text=V'}" alt="${r.title}" loading="lazy"/>
+      <img src="${r.poster ? IMG_URL + r.poster : 'https://via.placeholder.com/300x450/141414/BB0000?text=V'}" alt="${r.title}" loading="lazy"/>
       <div class="rating-card-info">
         <div class="rating-card-title">${r.title}</div>
         <div class="rating-card-stars">${starsString(r.rating)}</div>
@@ -118,11 +137,26 @@ function renderWatchlist() {
   const grid = document.getElementById("watchlistGrid");
   const list = getWatchlist();
   document.getElementById("watchlistCount").textContent = list.length + " ფილმი";
-  if (!list.length) { grid.innerHTML = `<div class="empty-state"><p>სანახავი სია ცარიელია.</p><a href="index.html" class="btn-primary" style="display:inline-block;margin-top:16px;text-decoration:none;">ფილმების დამატება</a></div>`; return; }
+  if (!list.length) {
+    grid.innerHTML = '';
+    grid.appendChild(vsEmpty({
+      letter: 'W',
+      tag: 'ჯერ ცარიელია',
+      icon: 'film',
+      small: true,
+      title: 'სანახავი სია',
+      sub: 'ფილმის გვერდზე "+ სანახავ სიაში" — დამატებული ფილმები აქ გამოჩნდება.',
+      actions: [
+        { label: 'ფილმების ძებნა →', href: 'search.html' },
+        { label: 'ქართული კინო', href: 'georgian.html', ghost: true }
+      ]
+    }));
+    return;
+  }
   grid.innerHTML = list.map(m => `
     <div class="rating-card" onclick="window.location.href='movie.html?id=${m.id}'">
       <button class="remove-btn" onclick="event.stopPropagation();removeWatchlist(${m.id})">✕</button>
-      <img src="${m.poster ? IMG_URL + m.poster : 'https://via.placeholder.com/300x450/141414/c9a96e?text=V'}" alt="${m.title}" loading="lazy"/>
+      <img src="${m.poster ? IMG_URL + m.poster : 'https://via.placeholder.com/300x450/141414/BB0000?text=V'}" alt="${m.title}" loading="lazy"/>
       <div class="rating-card-info">
         <div class="rating-card-title">${m.title}</div>
         <div class="rating-card-date">${new Date(m.date).toLocaleDateString("ka-GE")}</div>
@@ -141,7 +175,21 @@ function removeWatchlist(id) {
 async function renderDiary() {
   const container = document.getElementById("diaryList");
   const diary = getDiary();
-  if (!diary.length) { container.innerHTML = `<div class="empty-state"><p>დღიური ცარიელია. შეაფასე ფილმი და ჩაწერე შთაბეჭდილება.</p></div>`; return; }
+  if (!diary.length) {
+    container.innerHTML = '';
+    container.appendChild(vsEmpty({
+      letter: 'D',
+      tag: 'ჯერ ცარიელია',
+      icon: 'diary',
+      small: true,
+      title: 'კინო დღიური',
+      sub: 'შეაფასე ფილმი და ჩაწერე შთაბეჭდილება — ჩანაწერი შენ დღიურში შეინახება.',
+      actions: [
+        { label: 'ფილმის ძებნა →', href: 'search.html' }
+      ]
+    }));
+    return;
+  }
   const sorted = [...diary].sort((a,b) => new Date(b.date) - new Date(a.date));
   container.innerHTML = sorted.map(entry => {
     const d = new Date(entry.date);
@@ -153,7 +201,7 @@ async function renderDiary() {
           <div class="diary-day">${day}</div>
           <div class="diary-month">${month}</div>
         </div>
-        <img class="diary-poster" src="${entry.poster ? IMG_URL + entry.poster : 'https://via.placeholder.com/100x150/141414/c9a96e?text=V'}" alt="${entry.title}" loading="lazy"/>
+        <img class="diary-poster" src="${entry.poster ? IMG_URL + entry.poster : 'https://via.placeholder.com/100x150/141414/BB0000?text=V'}" alt="${entry.title}" loading="lazy"/>
         <div class="diary-info">
           <div class="diary-title" onclick="window.location.href='movie.html?id=${entry.id}'">${entry.title}</div>
           <div class="diary-stars">${starsString(entry.rating)}</div>
@@ -176,7 +224,7 @@ function renderFavorites() {
       </div>`;
     return `
       <div class="fav-slot" onclick="window.location.href='movie.html?id=${fav.id}'">
-        <img src="${fav.poster ? IMG_URL + fav.poster : 'https://via.placeholder.com/300x450/141414/c9a96e?text=V'}" alt="${fav.title}"/>
+        <img src="${fav.poster ? IMG_URL + fav.poster : 'https://via.placeholder.com/300x450/141414/BB0000?text=V'}" alt="${fav.title}"/>
         <div class="fav-slot-overlay">
           <span class="fav-remove" onclick="event.stopPropagation();removeFavorite(${i})">✕</span>
         </div>
@@ -190,7 +238,7 @@ window.pickFavorite = function(slot) {
   fetch(`${BASE_URL}/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(query)}`)
     .then(r => r.json())
     .then(data => {
-      if (!data.results.length) { alert("ფილმი ვერ მოიძებნა."); return; }
+      if (!data.results.length) { vsErrorToast('ფილმი ვერ მოიძებნა — სხვა სიტყვა სცადე'); return; }
       const movie = data.results[0];
       const favs = getFavorites();
       favs[slot] = { id: movie.id, title: movie.title, poster: movie.poster_path };
@@ -255,6 +303,78 @@ async function seedDemoData() {
   } catch(e) { console.error(e); }
 }
 
+
+// ── LISTS TAB ──
+function renderListsTab() {
+  const grid = document.getElementById('profileListsGrid');
+  if (!grid) return;
+  const lists = getLists();
+  grid.innerHTML = '';
+  if (!lists.length) {
+    grid.innerHTML = '';
+    grid.appendChild(vsEmpty({
+      letter: 'L',
+      tag: 'ჯერ ცარიელია',
+      icon: 'list',
+      small: true,
+      title: 'შენი სიები',
+      sub: 'შექმენი პირველი სია — "საუკეთესო ქართული ფილმები", "Watch Before You Die". სიები ადვილად იზიარება.',
+      actions: [
+        { label: '+ პირველი სია', id: 'create', onClick: function(){ openCreateListModal(function(l){ renderListsTab(); }); } },
+        { label: 'ყველა სია →', href: 'lists.html', ghost: true }
+      ]
+    }));
+    return;
+  }
+  const IMG = 'https://image.tmdb.org/t/p/w500';
+  lists.forEach(list => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#0a0a0a;border:0.5px solid rgba(182,191,193,0.1);cursor:pointer;transition:border-color .2s;';
+    card.onmouseover = ()=>card.style.borderColor='var(--gold)';
+    card.onmouseout  = ()=>card.style.borderColor='rgba(182,191,193,0.1)';
+    const posters = [...list.films, null, null, null, null].slice(0,4);
+    card.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;height:90px;overflow:hidden;">${
+      posters.map(f => f&&f.poster
+        ? `<div style="overflow:hidden;"><img src="${IMG}${f.poster}" style="width:100%;height:100%;object-fit:cover;opacity:.8;display:block;"/></div>`
+        : '<div style="background:#161616;"></div>'
+      ).join('')
+    }</div><div style="padding:14px 16px;"><div style="font-family:'Mersad',serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;">${list.name}</div><div style="font-size:11px;color:rgba(245,240,232,.3);">${list.films.length} ფილმი</div></div>`;
+    card.addEventListener('click', () => { location.href='lists.html?id='+list.id; });
+    grid.appendChild(card);
+  });
+}
+
+() {
+  var ratings = JSON.parse(localStorage.getItem("verani_ratings") || "[]");
+  var ratingsTV = JSON.parse(localStorage.getItem("verani_ratings_tv") || "[]");
+  var all = ratings.concat(ratingsTV);
+
+  // Hours watched (avg film ~100min, avg episode ~45min)
+  var filmMins = ratings.length * 100;
+  var tvMins   = ratingsTV.length * 45;
+  var hours    = Math.round((filmMins + tvMins) / 60);
+  var hoursEl  = document.getElementById("statHoursWatched");
+  if (hoursEl) hoursEl.textContent = hours > 0 ? hours : "—";
+
+  // Average rating
+  var avgEl = document.getElementById("statAvgRating");
+  if (avgEl && all.length > 0) {
+    var avg = all.reduce(function(s,r){ return s + r.rating; }, 0) / all.length;
+    avgEl.textContent = avg.toFixed(1) + " ★";
+  }
+
+  // This year
+  var thisYear = new Date().getFullYear();
+  var yearCount = all.filter(function(r) {
+    return r.date && new Date(r.date).getFullYear() === thisYear;
+  }).length;
+  var yearEl = document.getElementById("statThisYear");
+  if (yearEl) yearEl.textContent = yearCount || "—";
+
+  // Top genre (placeholder — needs TMDB data to be accurate)
+  var topEl = document.getElementById("statTopGenre");
+  if (topEl) topEl.textContent = ratings.length >= 5 ? "კინო" : "—";
+}
 function renderAll() {
   renderProfile();
   renderRatings();
@@ -265,3 +385,9 @@ function renderAll() {
 
 renderAll();
 seedDemoData();
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    if(tab.dataset.tab==="lists") renderListsTab();
+  });
+});

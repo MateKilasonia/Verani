@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verani — აქტივობა</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="transitions.css">
+  <link rel="stylesheet" href="empty-states.css">
+  <style>
+    body { padding-top:60px; }
+
+    .feed-hero {
+      padding: 64px 52px 48px;
+      border-bottom: 0.5px solid var(--border);
+      display: flex; align-items: flex-end;
+      justify-content: space-between; gap: 24px;
+      flex-wrap: wrap;
+    }
+    .feed-hero h1 {
+      font-family: 'DachiTheLynx', sans-serif;
+      font-size: clamp(56px, 10vw, 120px);
+      line-height: .9; color: var(--text); letter-spacing: -.01em;
+    }
+    .feed-hero h1 em { font-style: normal; color: var(--red); }
+
+    /* filter tabs */
+    .feed-tabs {
+      display: flex; gap: 0;
+      border: 0.5px solid var(--border);
+      width: fit-content; margin: 32px 52px;
+    }
+    .feed-tab {
+      font-family: 'Mersad', sans-serif;
+      font-size: 12px; font-weight: 300;
+      letter-spacing: .04em; color: var(--dim);
+      padding: 10px 24px;
+      border-right: 0.5px solid var(--border);
+      background: none; border-top: none; border-bottom: none;
+      cursor: pointer; transition: all .2s;
+    }
+    .feed-tab:last-child { border-right: none; }
+    .feed-tab.on { color: #fff; background: var(--red); }
+    .feed-tab:hover:not(.on) { color: var(--muted); }
+
+    /* feed container */
+    .feed-body { padding: 0 52px 80px; }
+
+    /* activity item */
+    .act-item {
+      display: flex; gap: 18px;
+      padding: 24px 0;
+      border-bottom: 0.5px solid var(--border);
+      align-items: flex-start;
+      animation: v-appear .4s ease both;
+    }
+    .act-item:first-child { border-top: 0.5px solid var(--border); }
+
+    .act-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(166,44,55,.12);
+      border: 0.5px solid rgba(166,44,55,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Mersad', serif; font-size: 14px; font-weight: 500;
+      color: var(--red); flex-shrink: 0; cursor: pointer;
+      transition: border-color .2s;
+    }
+    .act-avatar:hover { border-color: var(--red); }
+
+    .act-body { flex: 1; }
+    .act-line {
+      font-family: 'Mersad', serif;
+      font-size: 14px; font-weight: 300;
+      color: var(--muted); line-height: 1.5;
+      margin-bottom: 6px;
+    }
+    .act-line strong { color: var(--text); font-weight: 500; cursor: pointer; }
+    .act-line strong:hover { color: var(--red); }
+    .act-line .act-film { color: var(--text); font-weight: 500; cursor: pointer; }
+    .act-line .act-film:hover { color: var(--red); }
+    .act-stars { font-size: 13px; color: var(--red); letter-spacing: 2px; margin-bottom: 8px; }
+    .act-review {
+      font-family: 'Mersad', serif;
+      font-size: 13px; font-weight: 300;
+      color: var(--muted); line-height: 1.65;
+      font-style: italic;
+      background: var(--surface);
+      border-left: 2px solid var(--red);
+      padding: 10px 14px;
+      margin-top: 8px;
+    }
+    .act-meta { font-size: 11px; color: var(--dim); margin-top: 6px; letter-spacing: .03em; }
+
+    .act-poster {
+      width: 44px; height: 66px;
+      object-fit: cover; flex-shrink: 0;
+      background: var(--s2); cursor: pointer;
+      transition: opacity .2s;
+    }
+    .act-poster:hover { opacity: .75; }
+
+    /* type badge */
+    .act-badge {
+      font-size: 9px; font-weight: 500;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 4px;
+    }
+
+    /* who to follow sidebar */
+    .feed-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 0;
+      align-items: start;
+    }
+    .feed-sidebar {
+      padding: 0 0 80px 40px;
+      border-left: 0.5px solid var(--border);
+      position: sticky;
+      top: 80px;
+    }
+    .sidebar-title {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 20px;
+    }
+    .suggest-user {
+      display: flex; gap: 12px; align-items: center;
+      padding: 12px 0; border-bottom: 0.5px solid var(--border);
+      cursor: pointer;
+    }
+    .suggest-user:last-child { border-bottom: none; }
+    .su-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--dim); flex-shrink: 0;
+    }
+    .su-info { flex: 1; }
+    .su-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .su-handle { font-size: 11px; color: var(--dim); }
+    .su-follow {
+      font-size: 11px; font-weight: 300;
+      color: var(--red); background: none;
+      border: 0.5px solid rgba(166,44,55,.35);
+      padding: 4px 12px; cursor: pointer;
+      transition: all .2s; flex-shrink: 0;
+    }
+    .su-follow:hover { background: var(--red); color: #fff; }
+    .su-follow.following { color: var(--dim); border-color: var(--border); }
+
+    /* empty feed */
+    .feed-empty { padding: 80px 0; }
+
+    @media (max-width: 1024px) {
+      .feed-layout { grid-template-columns: 1fr; }
+      .feed-sidebar { border-left: none; border-top: 0.5px solid var(--border); padding: 40px 0 60px; }
+    }
+    @media (max-width: 768px) {
+      .feed-hero, .feed-body { padding-left: 20px; padding-right: 20px; }
+      .feed-tabs { margin-left: 20px; margin-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo"><img src="logo.png" alt="ვერანი" style="height:32px;width:auto;display:block;"/></a>
+        <ul class="nav-links">
+    <li onclick="vNavigate('index.html')">მთავარი</li>
+    <li class="nav-dropdown" id="navCatalog">
+      <button class="nav-dropdown-label" onclick="toggleCatalog()">
+        კატალოგი
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <a href="search.html?type=movie" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/></svg> ყველა ფილმი</a>
+        <a href="tv.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> სერიალები</a>
+        <a href="georgian.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> ქართული კინო</a>
+        <a href="theater.html" class="nav-dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10s3-3 9-3 9 3 9 3v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M12 7V4"/></svg> თეატრი</a>
+      </div>
+    </li>
+    <li onclick="vNavigate('lists.html')">სიები</li>
+    <li onclick="vNavigate('activity.html')" style="color:var(--text);">სათემო</li>
+    <li onclick="vNavigate('profile.html')">პროფილი</li>
+  </ul>
+  <div class="nav-search-widget" id="navSearchWidget">
+    <button class="nav-search-btn" id="navSearchToggle" aria-label="ძებნა">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <div class="nav-search-panel" id="navSearchPanel">
+      <input class="nav-search-input" id="navSearchInput" type="text" placeholder="ძებნა..." autocomplete="off" spellcheck="false"/>
+      <button class="nav-search-close" id="navSearchClose">✕</button>
+    </div>
+    <div class="nav-search-results" id="navSearchResults"></div>
+  </div>
+  <button class="nav-cta signin">შესვლა</button>
+  <button class="nav-burger" id="navBurger" aria-label="მენიუს გახსნა" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="ნავიგაცია" aria-modal="true">
+  <ul class="mobile-menu-links">
+    <li><a href="index.html"><span>მთავარი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="search.html"><span>კატალოგი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="tv.html"><span>სერიალები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="georgian.html"><span>ქართული კინო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="theater.html"><span>თეატრი</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="lists.html"><span>სიები</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="activity.html"><span>სათემო</span><span class="mmlink-arrow">→</span></a></li>
+    <li><a href="profile.html"><span>პროფილი</span><span class="mmlink-arrow">→</span></a></li>
+  </ul>
+  <div class="mobile-menu-footer">
+    <button class="mobile-signin signin">შესვლა / რეგისტრაცია</button>
+    <img src="logo.png" alt="ვერანი" style="height:28px;width:auto;opacity:0.4;display:block;"/>
+  </div>
+</div>
+
+<section class="feed-hero">
+  <div>
+    <div class="sec-tag">სათემო</div>
+    <h1>აქტი<em>ვობა</em></h1>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <button class="btn-ghost" onclick="vNavigate('users.html')">ადამიანების ძებნა</button>
+  </div>
+</section>
+
+<div class="feed-tabs">
+  <button class="feed-tab on" data-f="all">ყველა საქართველო</button>
+  <button class="feed-tab" data-f="friends">მეგობრები</button>
+</div>
+
+<div style="padding:0 52px;" id="feedLayoutWrap">
+  <div class="feed-layout">
+    <div class="feed-body" id="feedBody" style="padding-left:0;padding-right:0;"></div>
+    <div class="feed-sidebar" id="feedSidebar">
+      <div class="sidebar-title">შემოგვიერთდი</div>
+      <div id="suggestList"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <a href="index.html" class="footer-logo"><img src="logo.png" alt="ვერანი" style="height:22px;width:auto;opacity:0.45;"/></a>
+  <div class="footer-links">
+    <span onclick="vNavigate('index.html')">მთავარი</span>
+    <span onclick="vNavigate('georgian.html')">ქართული კინო</span>
+    <span onclick="vNavigate('profile.html')">პროფილი</span>
+  </div>
+  <p class="footer-copy">© 2025 ვერანი · თბილისი</p>
+</footer>
+
+<script src="empty-states.js"></script>
+<script src="nav.js"></script>
+<script src="microanimations.js"></script>
+<script src="parallax.js"></script>
+<script src="grain.js"></script>
+<script src="auth.js"></script>
+<script src="transitions.js"></script>
+<script>
+const API = 'https://api.themoviedb.org/3';
+const KEY = 'b2bbaf65660c4562c7fbb59c27441378';
+const IMG = 'https://image.tmdb.org/t/p/w500';
+
+// Demo activity data — replaces with real backend data when available
+const DEMO_USERS = [
+  { id:1, name:'ნინო გელაშვილი', handle:'@nino.gel', initials:'ნგ' },
+  { id:2, name:'გიორგი კვარაცხელია', handle:'@giorgi.k', initials:'გკ' },
+  { id:3, name:'მარიამ ჯაფარიძე', handle:'@mariam.j', initials:'მჯ' },
+  { id:4, name:'ლუკა ცქვიტარიძე', handle:'@luka.ts', initials:'ლც' },
+  { id:5, name:'ანა ბერიძე', handle:'@ana.b', initials:'აბ' },
+];
+
+const DEMO_FILMS = [
+  { id:238,   title:'The Godfather',    poster:'/3bhkrj58Vtu7enYsLe1rjPU7f6y.jpg' },
+  { id:11458, title:'მონანიება',        poster:'/mDfJG3LC3Dqb67AZ52x3Z0jU0uB.jpg' },
+  { id:340275,title:'In Bloom',         poster:null },
+  { id:424,   title:'Schindler\'s List',poster:'/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg' },
+  { id:454293,title:'Tangerines',       poster:null },
+  { id:389,   title:'12 Angry Men',     poster:'/ppd84D2i9W8jXmsyInGyihiSyqz.jpg' },
+];
+
+const DEMO_REVIEWS = [
+  'ეს ფილმი სხვანაირად დამრჩა — ისეთი, რომ სიტყვები ვერ ჰყოფნის.',
+  'ყოველ ნახვაზე რაღაც ახალს ვამჩნევ. ეს კინოა.',
+  'მარეკე ფოლგერი სასწაულია. ქართული კინოს ახალი ეპოქა.',
+  'თბილისი 90-იანებში — ეს ჩვენი ისტორიაა.',
+  'ერთი სიტყვით: შედევრი. ხელახლა ვუყურე.',
+];
+
+function rand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function starsStr(n) { return '★'.repeat(n)+'☆'.repeat(5-n); }
+function ago(mins) {
+  if (mins < 60) return mins+'წთ';
+  if (mins < 1440) return Math.floor(mins/60)+'სთ';
+  return Math.floor(mins/1440)+'დ';
+}
+
+function buildActivity(filter) {
+  const types = ['rating','review','list','watchlist'];
+
+  const items = [];
+  let timeOffset = 2;
+  for (let i=0; i<18; i++) {
+    const user = rand(DEMO_USERS);
+    const film = rand(DEMO_FILMS);
+    const type = rand(types);
+    const stars = Math.floor(Math.random()*2)+4;
+    timeOffset += Math.floor(Math.random()*60)+5;
+    items.push({ user, film, type, stars, review: rand(DEMO_REVIEWS), time: timeOffset });
+  }
+  return items;
+}
+
+function renderFeed(filter) {
+  const body = document.getElementById('feedBody');
+  body.innerHTML = '';
+
+  // Check if user has no follows — show empty state
+  const hasFollows = localStorage.getItem('verani_following');
+  if (!hasFollows) {
+    // show demo feed with banner
+    const banner = document.createElement('div');
+    banner.style.cssText = 'padding:16px 20px;background:rgba(166,44,55,.08);border:0.5px solid rgba(166,44,55,.2);margin-bottom:24px;font-family:\'Mersad\',serif;font-size:13px;font-weight:300;color:var(--muted);line-height:1.6;';
+    banner.innerHTML = '<span style="color:var(--red);font-weight:500;">გირჩევ: </span>იპოვე და მიჰყვე სხვა მომხმარებლებს, რომ ნახო მათი რეალური აქტივობა. ქვემოთ ნახავ სადემო ლენტს.';
+    body.appendChild(banner);
+  }
+
+  const following = JSON.parse(localStorage.getItem('verani_following')||'[]');
+  const isFriends = filter === 'friends';
+  const items = buildActivity(filter);
+  // For friends filter: show note if no follows
+  if (isFriends && !following.length) {
+    body.innerHTML = '';
+    var msg = document.createElement('div');
+    msg.style.cssText = 'padding:64px 0;text-align:center;font-family:"Mersad",serif;font-size:15px;font-weight:300;color:var(--muted);line-height:1.8;';
+    msg.innerHTML = 'ჯერ არ მიჰყვები სხვა მომხმარებლებს.<br><a href="users.html" style="color:var(--red);text-decoration:none;">← იპოვე ადამიანები</a>';
+    body.appendChild(msg);
+    return;
+  }
+  const itemsSliced = isFriends ? items.slice(0,6) : items;
+  items.forEach((item, idx) => {
+    const el = document.createElement('div');
+    el.className = 'act-item';
+    el.style.animationDelay = (idx*0.04)+'s';
+
+    const posterHTML = item.film.poster
+      ? `<img class="act-poster" src="${IMG}${item.film.poster}" alt="${item.film.title}" onclick="vNavigate('movie.html?id=${item.film.id}')" loading="lazy"/>`
+      : `<div class="act-poster" style="background:var(--s3);display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="vNavigate('movie.html?id=${item.film.id}')"></div>`;
+
+    let content = '';
+    if (item.type === 'rating') {
+      content = `
+        <div class="act-badge">შეფასება</div>
+        <div class="act-line"><strong>${item.user.name}</strong> შეაფასა <span class="act-film">${item.film.title}</span></div>
+        <div class="act-stars">${starsStr(item.stars)}</div>`;
+    } else if (item.type === 'review') {
+      content = `
+        <div class="act-badge">რეცენზია</div>
+        <div class="act-line"><strong>${item.user.name}</strong> დაწერა <span class="act-film">${item.film.title}</span>-ზე</div>
+        <div class="act-stars">${starsStr(item.stars)}</div>
+        <div class="act-review">"${item.review}"</div>`;
+    } else if (item.type === 'watchlist') {
+      content = `
+        <div class="act-badge">სანახავი სია</div>
+        <div class="act-line"><strong>${item.user.name}</strong> სიაში დაამატა <span class="act-film">${item.film.title}</span></div>`;
+    } else {
+      content = `
+        <div class="act-badge">სია</div>
+        <div class="act-line"><strong>${item.user.name}</strong> შექმნა სია <span class="act-film">"საუკეთესო ფილმები"</span></div>`;
+    }
+
+    el.innerHTML = `
+      <div class="act-avatar" onclick="vNavigate('profile.html')">${item.user.initials}</div>
+      <div class="act-body">
+        ${content}
+        <div class="act-meta">${ago(item.time)} წინ · ${item.user.handle}</div>
+      </div>
+      ${posterHTML}`;
+    body.appendChild(el);
+  });
+}
+
+function renderSidebar() {
+  const list = document.getElementById('suggestList');
+  const following = JSON.parse(localStorage.getItem('verani_following')||'[]');
+  DEMO_USERS.forEach(u => {
+    const isFollowing = following.includes(u.id);
+    const el = document.createElement('div');
+    el.className = 'suggest-user';
+    el.innerHTML = `
+      <div class="su-avatar">${u.initials}</div>
+      <div class="su-info">
+        <div class="su-name">${u.name}</div>
+        <div class="su-handle">${u.handle}</div>
+      </div>
+      <button class="su-follow${isFollowing?' following':''}" data-uid="${u.id}">
+        ${isFollowing?'✓ მიყვები':'+ მიყვე'}
+      </button>`;
+    el.querySelector('.su-follow').addEventListener('click', function(e){
+      e.stopPropagation();
+      const uid = +this.getAttribute('data-uid');
+      let fl = JSON.parse(localStorage.getItem('verani_following')||'[]');
+      if (fl.includes(uid)) { fl = fl.filter(x=>x!==uid); this.textContent='+ მიყვე'; this.classList.remove('following'); }
+      else { fl.push(uid); this.textContent='✓ მიყვები'; this.classList.add('following'); }
+      localStorage.setItem('verani_following', JSON.stringify(fl));
+    });
+    list.appendChild(el);
+  });
+}
+
+// tabs
+document.querySelectorAll('.feed-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.feed-tab').forEach(t=>t.classList.remove('on'));
+    tab.classList.add('on');
+    renderFeed(tab.getAttribute('data-f'));
+  });
+});
+
+renderFeed('all');
+renderSidebar();
+</script>
+</body>
+</html>
